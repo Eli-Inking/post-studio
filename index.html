@@ -204,13 +204,59 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .sh .opt.danger{border-color:var(--redsoft);color:var(--red)}
 .sh pre{white-space:pre-wrap;font:14px/1.5 "Work Sans",system-ui,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0;max-height:40vh;overflow:auto}
 .sh .copy{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
-/* lightbox */
-#lb{position:fixed;inset:0;background:rgba(10,8,6,.93);display:flex;align-items:center;justify-content:center;z-index:70;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+/* lightbox. 7 Dec 2026 (Eli): the big view now looks like an Instagram post, Computer or Phone, and only ever shows the slides kept, in his order.
+   #lbstage holds the Instagram-style view (drafts and booked posts); #lbc/#lbcap are the plain single-picture view used elsewhere on the page. */
+#lb{position:fixed;inset:0;background:rgba(10,8,6,.95);display:flex;align-items:center;justify-content:center;z-index:70;padding:calc(env(safe-area-inset-top,0px) + 52px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#lb.white{background:#fff}
 #lb[hidden]{display:none}
-#lb img,#lb video{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
-#lb button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;font-size:15px;background:#fff;color:#111;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-#lb .nav{top:50%;transform:translateY(-50%)}#lb .prev{left:10px;right:auto}
+#lbc img,#lbc video,#lbc canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+#lbbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;right:10px;display:flex;gap:8px;align-items:center;justify-content:flex-end;z-index:3}
+#lbbar button{font:500 14px/1 "Work Sans",system-ui,sans-serif;background:#fff;color:#111;border:1px solid #d6d6d6;border-radius:999px;padding:8px 13px;cursor:pointer}
+#lbbar .seg{display:flex;margin-right:auto;border-radius:999px;overflow:hidden;border:1px solid #d6d6d6}
+#lbbar .seg button{border:0;border-radius:0;background:#fff;color:#555}#lbbar .seg button.on{background:#111;color:#fff}
+#lb:has(#lbstage:empty) #lbbar .seg,#lb:has(#lbstage:empty) #lbbg{display:none}
 #lb .cap{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);color:#fff;font-size:13px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#lbstage:empty{display:none}
+#lbstage{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.igwrap{position:relative;flex:0 0 auto}
+.igbox{position:absolute;left:0;top:0;transform-origin:0 0;font:14px/1.35 -apple-system,"Segoe UI",system-ui,sans-serif;color:#111}
+.igmedia{position:relative;background:#000;overflow:hidden;flex:0 0 auto}
+.igmedia img,.igmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ign{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#222;font:600 18px/30px system-ui;padding:0;cursor:pointer;z-index:2}
+.ign.prev{left:10px}.ign.next{right:10px}
+.igcount{position:absolute;top:12px;right:12px;background:rgba(20,20,20,.72);color:#fff;font-size:12px;padding:5px 9px;border-radius:999px;z-index:2}
+.igdots{display:flex;gap:4px;justify-content:center;align-items:center}
+.igdots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7;display:block}.igdots i.on{background:#0095f6}
+.igava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#e9e4da,#cfc7b8);display:flex;align-items:center;justify-content:center;font:600 13px system-ui;color:#555;flex:0 0 auto}
+.ighead{display:flex;align-items:center;gap:10px;font-weight:600}
+.igact{display:flex;gap:14px;align-items:center}.igact svg{width:25px;height:25px;fill:none;stroke:#111;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.igact .sp{margin-left:auto}
+.igcap{white-space:pre-wrap;overflow-wrap:anywhere}.igcap b{font-weight:600}
+/* computer: picture left, name + caption panel right */
+.igdesk{display:flex;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.igdesk .igleft{position:relative;background:#000;display:flex;align-items:center}
+.igdesk .igleft .igdots{position:absolute;left:0;right:0;bottom:14px;z-index:2}.igdesk .igleft .igdots i{background:rgba(255,255,255,.45)}.igdesk .igleft .igdots i.on{background:#fff}
+.igdesk .igright{width:420px;display:flex;flex-direction:column;min-height:0}
+.igdesk .ighead{padding:14px 16px;border-bottom:1px solid #efefef}
+.igdesk .igbody{flex:1;overflow:auto;padding:14px 16px;display:flex;gap:12px}
+.igdesk .igfoot{border-top:1px solid #efefef;padding:10px 16px 14px}
+.igdesk .igcount{display:none}
+/* phone: a Pro Max sized screen (440 x 956) */
+.igphone{width:440px;height:956px;background:#fff;border-radius:46px;overflow:hidden;box-shadow:0 0 0 9px #1b1b1d,0 0 0 10px #3a3a3d;display:flex;flex-direction:column}
+#lb.white .igphone{box-shadow:0 0 0 9px #1b1b1d,0 0 0 10px #000}
+.igphone .igstat{height:54px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;padding:0 34px 8px;font:600 16px -apple-system,system-ui,sans-serif;position:relative}
+.igphone .igstat:after{content:"";position:absolute;left:50%;top:13px;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000}
+.igphone .igscroll{flex:1;overflow:auto;scrollbar-width:none}
+.igphone .ighead{padding:9px 12px}
+.igphone .igmedia{width:440px}
+.igphone .igrow{position:relative;padding:10px 12px 6px}
+.igphone .igrow .igdots{position:absolute;left:0;right:0;top:20px;pointer-events:none}
+.igphone .igcap{padding:2px 12px 14px}
+.igphone .igcap.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.igphone .ighome{height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}.igphone .ighome:after{content:"";width:140px;height:5px;border-radius:3px;background:#111}
+.igphone .ign{display:none}
+@media(hover:hover){.igphone .ign{display:block}}
+.igphone.bare{border-radius:0;box-shadow:none}
+
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:45;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .offline{background:var(--ambersoft);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:13px}
@@ -234,7 +280,7 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 </div>
 <div class="sendbar" id="sendbar" hidden><button id="sendbtn"><span>Send to Claude</span><span class="n" id="sendn">0</span></button></div>
 <div id="sheet" hidden><div class="sh" id="shc"></div></div>
-<div id="lb" hidden><button class="prev nav" id="lbp">‹</button><button id="lbx">Close</button><button class="nav" id="lbn" style="top:50%;right:10px">›</button><div id="lbc" style="display:contents"></div><div class="cap" id="lbcap"></div></div>
+<div id="lb" hidden><div id="lbbar"><div class="seg"><button data-lbmode="desk">Computer</button><button data-lbmode="phone">Phone</button></div><button id="lbbg">White background</button><button id="lbx">Close</button></div><div id="lbstage"></div><div id="lbc" style="display:contents"></div><div class="cap" id="lbcap"></div></div>
 <div class="toast" id="toast"></div>
 <script>
 /* ============ crypto + gate ============ */
@@ -333,9 +379,9 @@ function renderFeed(){const el=$('#feed');if(!el)return;const {plan,sch,posted}=
  if(window.Sortable){const fp=$('#fplan');if(fp&&!fp._s)fp._s=Sortable.create(fp,{draggable:'.ft.plan',onMove:e=>e.related.classList.contains('plan'),animation:150,delay:180,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,ghostClass:'ghost',
   onEnd:()=>{const vis=[...document.querySelectorAll('#fplan .ft.plan')].map(t=>t.dataset.fkey);ST.feed={...(ST.feed||{}),order:vis};dirty('feed');ev('feed','order',{order:vis},'Feed order: '+vis.map(k=>{const p=D.posts.find(x=>'post:'+x.key===k);return p?p.title:k}).join(' → '));renderFeed()}})}}
 document.addEventListener('click',e=>{if(e.target.closest('#flab')){ST.feed={...(ST.feed||{}),labels:(ST.feed||{}).labels===false};dirty('feed');renderFeed();return}
- const op=e.target.closest('[data-fopen]');if(op){const [kind,key]=op.dataset.fopen.split(/:(.*)/);if(kind==='plan'){lb={post:key,i:0};show()}else if(kind==='sched'){const p=D.posts.find(x=>x.key===key);const m=p.sched.ig||p.sched.tt;$('#lbc').innerHTML=`<img src="${esc(m.media[0])}" alt="">`;$('#lbcap').textContent=p.title;lb={post:null,i:0};$('#lb').hidden=false}
-  else{const d=op.dataset.sp?null:op;if(op.dataset.sp){const u=op.style.backgroundImage.slice(5,-2);const C=+op.dataset.spcols,R=+op.dataset.sprows,c=+op.dataset.spcol,r=+op.dataset.sprow;const im=new Image();im.onload=()=>{const w=im.width/C,h=im.height/R;const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,c*w,r*h,w,h,0,0,w,h);$('#lbc').innerHTML='';cv.style.maxWidth='100%';cv.style.maxHeight='100%';$('#lbc').appendChild(cv);$('#lbcap').textContent=op.closest('.ft').title;lb={post:null,i:0};$('#lb').hidden=false};im.src=u}
-   else{mediaURL(op.dataset.src||op.src).then(u=>{$('#lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=op.closest('.ft').title;lb={post:null,i:0};$('#lb').hidden=false})}}}});
+ const op=e.target.closest('[data-fopen]');if(op){const [kind,key]=op.dataset.fopen.split(/:(.*)/);if(kind==='plan'){lb={post:key,i:0};show()}else if(kind==='sched'){lb={sched:key,i:0};show()}
+  else{const d=op.dataset.sp?null:op;if(op.dataset.sp){const u=op.style.backgroundImage.slice(5,-2);const C=+op.dataset.spcols,R=+op.dataset.sprows,c=+op.dataset.spcol,r=+op.dataset.sprow;const im=new Image();im.onload=()=>{const w=im.width/C,h=im.height/R;const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,c*w,r*h,w,h,0,0,w,h);$('#lbc').innerHTML='';cv.style.maxWidth='100%';cv.style.maxHeight='100%';$('#lbc').appendChild(cv);$('#lbcap').textContent=op.closest('.ft').title;lb={post:null,i:0};$('#lbstage').innerHTML='';lbChrome();$('#lb').hidden=false};im.src=u}
+   else{mediaURL(op.dataset.src||op.src).then(u=>{$('#lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=op.closest('.ft').title;lb={post:null,i:0};$('#lbstage').innerHTML='';lbChrome();$('#lb').hidden=false})}}}});
 /* ============ sections in the order Eli likes (this device) ============ */
 function initSecSort(){const w=$('#app');if(!w||w._s||!window.Sortable)return;let saved=[];try{saved=JSON.parse(localStorage.getItem('ps.sections')||'[]')}catch(e){}
  if(saved.length){saved.forEach(id=>{const el=document.getElementById(id);if(el&&el.hasAttribute('data-sec'))w.appendChild(el)});const foot=$('#foot');if(foot)w.appendChild(foot)}
@@ -358,7 +404,7 @@ function list(p,s){const ck=p.covers[s.cover]?s.cover:first(p.covers);let ex=[];
  return a}
 function slidesHtml(p,s){const all=list(p,s);const dr=s.drop||{};const kept=all.filter(x=>!(x.id&&dr[x.id]));let n=0;
  return all.map((x,i)=>{const off=x.id&&dr[x.id];if(off)return '';n++;const lab=x.id&&D.photos[x.id]?D.photos[x.id].desc:'';
-  return `<figure class="${i===0?'cover-fig':'mv'}" data-key="${esc(x.key)}">${x.id&&i>0?`<button class="drop" data-post="${p.key}" data-drop="${esc(x.id)}" title="Take this slide out">✕</button>`:''}${x.video?VID(x.src,x.poster,`data-post="${p.key}" data-i="${i}"`):IMG(x.src,`data-post="${p.key}" data-i="${i}"`)}<figcaption>${n}/${kept.length}${x.picked?' · your pick':''}${x.id&&(p.edited||[]).includes(x.id)?' · ✎ your edit':''}</figcaption></figure>`}).join('')}
+  return `<figure class="${i===0?'cover-fig':'mv'}" data-key="${esc(x.key)}">${x.id&&i>0?`<button class="drop" data-post="${p.key}" data-drop="${esc(x.id)}" title="Take this slide out">✕</button>`:''}${x.video?VID(x.src,x.poster,`data-post="${p.key}" data-i="${n-1}"`):IMG(x.src,`data-post="${p.key}" data-i="${n-1}"`)}<figcaption>${n}/${kept.length}${x.picked?' · your pick':''}${x.id&&(p.edited||[]).includes(x.id)?' · ✎ your edit':''}</figcaption></figure>`}).join('')}
 function doneHtml(d){d=Array.isArray(d)?d:[];if(!d.length)return '';return `<details class="done"><summary>✓ Done: ${d.length} earlier note${d.length>1?'s':''} applied</summary>${d.slice().reverse().map(x=>`<div class="dn"><span class="when">${esc(x.when||'')}</span><b>You said:</b> ${esc(x.note||'')}${x.did?`<br><b>Done:</b> ${esc(x.did)}`:''}</div>`).join('')}</details>`}
 /* picker: everything eligible, best matches first, show more in pages, search */
 const SHOWN={};
@@ -470,11 +516,11 @@ document.addEventListener('click',e=>{
  const dw=e.target.closest('[data-dropwhy]');if(dw){const k=dw.dataset.post,id=dw.dataset.id,why=dw.dataset.dropwhy;const d=D.photos[id];setP(k,s=>{s.drop={...(s.drop||{}),[id]:true}});
   if(why!=='post'){ST.photoFlags[id]={flag:why,at:new Date().toISOString(),post:k};DIRTY.add('photoFlags')}
   ev(k,'drop',{id,why},`${why==='post'?'Took out':why==='posted'?'Took out as ALREADY POSTED':"Took out as DON'T USE"}: ${d?d.desc:id}`);$('#sheet').hidden=true;render();return}
- if(e.target.closest('#lbx')||e.target.id==='lb'){$('#lb').hidden=true;$('#lbc').innerHTML='';lb=null;return}
- if(e.target.closest('#lbn')){if(lb&&lb.post){lb.i++;show()}return}if(e.target.closest('#lbp')){if(lb&&lb.post){lb.i--;show()}return}
- const rs=e.target.closest('img[data-rescue]');if(rs){e.preventDefault();const src=rs.dataset.big||rs.getAttribute('src')||rs.dataset.src;mediaURL(rs.dataset.big||rs.dataset.src||src).then(u=>{$('#lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=rs.closest('label,.hero,figure')?.querySelector('span,figcaption')?.textContent||'';lb={post:null,i:0};$('#lb').hidden=false});return}
+ if(e.target.closest('#lbx')||e.target.id==='lb'){closeLb();return}
+ 
+ const rs=e.target.closest('img[data-rescue]');if(rs){e.preventDefault();const src=rs.dataset.big||rs.getAttribute('src')||rs.dataset.src;mediaURL(rs.dataset.big||rs.dataset.src||src).then(u=>{$('#lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=rs.closest('label,.hero,figure')?.querySelector('span,figcaption')?.textContent||'';lb={post:null,i:0};$('#lbstage').innerHTML='';lbChrome();$('#lb').hidden=false});return}
  const sl=e.target.closest('.strip img[data-post],.strip video[data-post]');if(sl){lb={post:sl.dataset.post,i:+sl.dataset.i};show();return}
- const ls=e.target.closest('img[data-lbs]');if(ls){const p=D.posts.find(x=>x.key===ls.dataset.lbs);const m=p.sched.ig||p.sched.tt;lb={post:null,i:0};$('#lbc').innerHTML=`<img src="${esc(m.media[+ls.dataset.i])}" alt="">`;$('#lbcap').textContent=p.title;$('#lb').hidden=false;return}
+ const ls=e.target.closest('img[data-lbs]');if(ls){lb={sched:ls.dataset.lbs,i:+ls.dataset.i};show();return}
  const so=e.target.closest('[data-sopen]');if(so){const k='sched:'+so.dataset.sopen;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);saveOpen();renderSched();return}
  const dy=e.target.closest('.day.has');if(dy){const its=(window._calItems||{})[dy.dataset.day]||[];const it=its.find(x=>x.key);if(it){OPEN.add('sched:'+it.key);saveOpen();renderSched();const el=document.querySelector(`[data-sopen="${it.key}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}else toast(its.map(x=>x.title).join(' · '));return}
  const mv=e.target.closest('button[data-moving]');if(mv){const k=mv.dataset.moving;let on;setP(k,s=>{s.moving=!s.moving;on=s.moving;s.movingAt=s.moving?new Date().toISOString():null});ev(k,'moving',{on},on?'Wants the moving cover':'Back to the still cover');render();return}
@@ -504,10 +550,52 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.post&&t.tagName==='TEXTAREA'){const k=t.dataset.post;setP(k,s=>{s.note=t.value});clearTimeout(timers['n'+k]);timers['n'+k]=setTimeout(()=>{const ex=ST.events.find(x=>x.post===k&&x.kind==='note'&&!x.batch);if(ex){ex.text=`Note: ${t.value}`;ex.data.note=t.value}else ev(k,'note',{note:t.value},`Note: ${t.value}`);updateSend()},1500)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement))return;if(d.matches('details.post')){const k='post:'+d.id;d.open?OPEN.add(k):OPEN.delete(k);saveOpen();if(d.open){initSort();hydrate(d)}}else if(d.id==='grp-rest'){d.open?OPEN.add('grp-rest'):OPEN.delete('grp-rest');saveOpen()}},true);
 /* lightbox */
-let lb=null;
-async function show(){const p=D.posts.find(x=>x.key===lb.post);const all=list(p,P(p.key));lb.i=(lb.i+all.length)%all.length;const x=all[lb.i];const u=await mediaURL(x.src);
- $('#lbc').innerHTML=x.video?`<video src="${esc(u)}" muted loop autoplay playsinline controls></video>`:`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=`${lb.i+1}/${all.length}${x.id&&D.photos[x.id]?' · '+D.photos[x.id].desc:''}`;$('#lb').hidden=false}
-document.addEventListener('keydown',e=>{if(!lb)return;if(e.key==='Escape'){$('#lb').hidden=true;lb=null}if(lb.post&&e.key==='ArrowRight'){lb.i++;show()}if(lb.post&&e.key==='ArrowLeft'){lb.i--;show()}});
+/* ============ big view (7 Dec 2026, Eli) ============
+   lb = {post:<key>,i} for a draft, {sched:<key>,i} for a booked post, or {post:null} for the plain single-picture view.
+   Drafts show kept(): the slides not ✕'d out, in Eli's order (the old view used list(), which still included removed slides).
+   LBV = 'desk' | 'phone' (remembered on this device); LBW = white background on/off. */
+let lb=null,LBCAPOPEN=false;
+let LBV=(()=>{try{return localStorage.getItem('ps.view')}catch(e){return null}})()||(innerWidth<700?'phone':'desk');
+let LBW=(()=>{try{return localStorage.getItem('ps.viewbg')==='white'}catch(e){return false}})();
+function kept(p,s){const dr=s.drop||{};return list(p,s).filter(x=>!(x.id&&dr[x.id]))}
+function lbData(){if(!lb)return null;const key=lb.post||lb.sched;const p=key&&D.posts.find(x=>x.key===key);if(!p)return null;const ratio=p.r45?[4,5]:[3,4];
+ if(lb.post){const s=P(p.key);return {items:kept(p,s),caption:s.caption!=null?s.caption:(p.caption||''),ratio}}
+ const m=p.sched.ig||p.sched.tt||{};return {items:(m.media||[]).map(u=>({src:u})),caption:m.text||'',ratio}}
+const IGICON={heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.3-4.4-9.2-9C1.4 8 3.5 4.6 6.9 4.6c2 0 3.5 1 5.1 2.9 1.6-1.9 3.1-2.9 5.1-2.9 3.4 0 5.5 3.4 4.1 6.9-1.900 4.600-9.200 9-9.200 9z"/></svg>',
+ comment:'<svg viewBox="0 0 24 24"><path d="M20.600 12a8.600 8.600 0 1 0-3.700 7L21 20.200l-1.100-3.900a8.500 8.500 0 0 0 .7-4.300z"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/></svg>',
+ save:'<svg viewBox="0 0 24 24" class="sp"><path d="M6 3.500h12V21l-6-5-6 5z"/></svg>'};
+function closeLb(){$('#lb').hidden=true;$('#lbc').innerHTML='';$('#lbstage').innerHTML='';$('#lbcap').textContent='';lb=null;LBCAPOPEN=false}
+function lbChrome(){const el=$('#lb');el.classList.toggle('white',LBW&&!!(lb&&(lb.post||lb.sched)));document.querySelectorAll('#lbbar [data-lbmode]').forEach(b=>b.classList.toggle('on',b.dataset.lbmode===LBV));$('#lbbg').textContent=LBW?'Black background':'White background'}
+async function show(){const v=lbData();if(!v||!v.items.length){return}
+ const n=v.items.length;lb.i=((lb.i%n)+n)%n;const at=lb.i,x=v.items[at];const u=await mediaURL(x.src);if(!lb||lb.i!==at)return;
+ const [rw,rh]=v.ratio;const acts=`<div class="igact">${IGICON.heart}${IGICON.comment}${IGICON.share}${IGICON.save}</div>`;
+ const dots=n>1?`<div class="igdots">${v.items.map((_,i)=>`<i class="${i===at?'on':''}"></i>`).join('')}</div>`:'';
+ const nav=(n>1&&at>0?'<button class="ign prev" data-lbnav="-1" aria-label="Previous">‹</button>':'')+(n>1&&at<n-1?'<button class="ign next" data-lbnav="1" aria-label="Next">›</button>':'');
+ const pic=x.video?`<video src="${esc(u)}" muted loop autoplay playsinline></video>`:`<img src="${esc(u)}" alt="">`;
+ const cap=`<b>eli_inking</b> ${esc(v.caption)}`;const head='<div class="ighead"><span class="igava">E</span><span>eli_inking</span></div>';
+ const availW=innerWidth-16,availH=innerHeight-64-(parseFloat(getComputedStyle($('#lb')).paddingBottom)||8);let W,H,html;
+ const bare=LBV==='phone'&&innerWidth<520;/* on a real phone: no drawn frame, fill the width */
+ if(bare){W=440;const mh=Math.round(440*rh/rw);H=50+mh+44+(LBCAPOPEN?320:96);
+  html=`<div class="igphone bare" style="height:${H}px"><div class="igscroll">${head}<div class="igmedia" style="height:${mh}px">${pic}${nav}${n>1?`<span class="igcount">${at+1}/${n}</span>`:''}</div><div class="igrow">${acts}${dots}</div><div class="igcap ${LBCAPOPEN?'':'clip'}" data-lbcap>${cap}</div></div></div>`}
+ else if(LBV==='phone'){W=440;H=956;const mh=Math.round(440*rh/rw);
+  html=`<div class="igphone"><div class="igstat"><span>9:41</span><span></span></div><div class="igscroll">${head}<div class="igmedia" style="height:${mh}px">${pic}${nav}${n>1?`<span class="igcount">${at+1}/${n}</span>`:''}</div><div class="igrow">${acts}${dots}</div><div class="igcap ${LBCAPOPEN?'':'clip'}" data-lbcap>${cap}</div></div><div class="ighome"></div></div>`}
+ else{H=760;const mw=Math.round(H*rw/rh);W=mw+420;
+  html=`<div class="igdesk" style="width:${W}px;height:${H}px"><div class="igleft"><div class="igmedia" style="width:${mw}px;height:${H}px">${pic}${nav}</div>${dots}</div><div class="igright">${head}<div class="igbody"><span class="igava">E</span><div class="igcap">${cap}</div></div><div class="igfoot">${acts}</div></div></div>`}
+ const pad=bare?0:LBV==='phone'?22:0;const sc=Math.min(LBV==='phone'?1.15:1.3,((bare?innerWidth:availW)-pad)/W,(availH-pad)/H);
+ $('#lbc').innerHTML='';$('#lbcap').textContent='';
+ $('#lbstage').innerHTML=`<div class="igwrap" style="width:${W*sc}px;height:${H*sc}px"><div class="igbox" style="width:${W}px;height:${H}px;transform:scale(${sc})">${html}</div></div>`;
+ lbChrome();$('#lb').hidden=false}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-lbmode]');if(m){LBV=m.dataset.lbmode;try{localStorage.setItem('ps.view',LBV)}catch(_){}if(lb&&(lb.post||lb.sched))show();else lbChrome();return}
+ if(e.target.closest('#lbbg')){LBW=!LBW;try{localStorage.setItem('ps.viewbg',LBW?'white':'black')}catch(_){}lbChrome();return}
+ const nv=e.target.closest('[data-lbnav]');if(nv&&lb){lb.i+=+nv.dataset.lbnav;show();return}
+ if(e.target.closest('[data-lbcap]')&&lb){LBCAPOPEN=!LBCAPOPEN;show();return}
+ if(e.target.id==='lbstage'||e.target.classList.contains('igwrap')){closeLb()}});
+document.addEventListener('keydown',e=>{if(!lb)return;if(e.key==='Escape'){closeLb();return}const ig=lb.post||lb.sched;if(ig&&e.key==='ArrowRight'){lb.i++;show()}if(ig&&e.key==='ArrowLeft'){lb.i--;show()}});
+(()=>{let x0=null,y0=0;const st=()=>document.getElementById('lbstage');
+ document.addEventListener('touchstart',e=>{if(lb&&st()&&st().contains(e.target)){x0=e.touches[0].clientX;y0=e.touches[0].clientY}else x0=null},{passive:true});
+ document.addEventListener('touchend',e=>{if(x0==null||!lb)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){const v=lbData();if(!v)return;const ni=lb.i+(dx<0?1:-1);if(ni>=0&&ni<v.items.length){lb.i=ni;show()}}},{passive:true})})();
+addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show()});
 </script>
 </body>
 </html>
