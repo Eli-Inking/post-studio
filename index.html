@@ -88,6 +88,19 @@ details[open]>summary .chev::before{transform:rotate(45deg);top:5px}
 .strip figure .drop{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 14px/28px system-ui;cursor:pointer;padding:0}
 .strip figure.mv{cursor:grab}.strip figure.ghost{opacity:.35}
 .strip figure.dropped img{opacity:.28;filter:grayscale(1)}
+/* ---- Reorder mode + smoother dragging (7 Dec 2026, Eli: reordering slides was awkward) ----
+   .dragging: snapping off while a slide is being dragged, so the strip can scroll smoothly under it.
+   .grid: 'Reorder' lays every slide out small and numbered, so a slide can be dragged anywhere without scrolling. */
+.strip.dragging{scroll-snap-type:none}
+.strip.grid{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;gap:6px;padding-bottom:0}
+.strip.grid figure{width:calc((100% - 18px)/4)}
+@media(min-width:700px){.strip.grid figure{width:calc((100% - 36px)/7)}}
+.strip.grid figure .drop{display:none}
+.strip.grid figure.mv img,.strip.grid figure.mv video{cursor:grab}
+.strip.grid figure.cover-fig{opacity:.75}
+.strip.grid figcaption{font-size:12px;font-weight:600;max-width:calc(100% - 12px)}
+.strip figure.chosen img,.strip figure.chosen video{outline:3px solid var(--ink);outline-offset:-3px}
+.reobar{display:flex;align-items:center;gap:10px;margin:8px 0 6px;flex-wrap:wrap}
 /* covers */
 .choice{display:flex;flex-direction:column;gap:6px;min-width:0}
 .choice b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -363,9 +376,14 @@ function movTile(p,s,ck){if(p.r45)return '';const ready=p.moving&&p.moving[2]===
  const lab=ready?(s.moving?'✓ Moving cover in use (tap for the still one)':'Moving cover: the letters gently boil (tap to use)'):(s.moving?'✓ Moving cover asked for':'Make this cover move (letters gently boil)');
  const pic=ready?VID(p.moving[0],p.moving[1]):`<div class="movph" data-bg="${esc(p.covers[ck][0])}"><span>▶</span></div>`;
  return `<button class="cov movc ${s.moving?'on':''}" data-moving="${p.key}">${pic}<span>${lab}</span></button>`}
-function initSort(){if(!window.Sortable)return;document.querySelectorAll('#posts details[open] .strip').forEach(el=>{if(el._s)return;const k=el.closest('.post').id;
- el._s=Sortable.create(el,{draggable:'figure.mv',filter:'.drop',preventOnFilter:false,animation:150,delay:180,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,ghostClass:'ghost',onMove:e=>!e.related.classList.contains('cover-fig'),
-  onEnd:()=>{const keys=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key);setP(k,s=>{s.order=keys});ev(k,'order',{order:keys},'Reordered the slides');render()}})})}
+/* Reorder (7 Dec 2026): GRID = posts currently shown as the small reorder grid (this visit only). */
+const GRID=new Set();
+function initSort(){if(!window.Sortable)return;document.querySelectorAll('#posts details[open] .strip').forEach(el=>{if(el._s)return;const k=el.closest('.post').id;const before=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key).join('|');
+ el._s=Sortable.create(el,{draggable:'figure.mv',filter:'.drop',preventOnFilter:false,animation:180,delay:el.classList.contains('grid')?120:180,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,ghostClass:'ghost',chosenClass:'chosen',swapThreshold:0.65,
+  scroll:true,forceAutoScrollFallback:true,scrollSensitivity:90,scrollSpeed:16,bubbleScroll:true,
+  onMove:e=>!e.related.classList.contains('cover-fig'),onStart:()=>el.classList.add('dragging'),
+  onEnd:()=>{el.classList.remove('dragging');const keys=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key);if(keys.join('|')===before)return;const sl=el.scrollLeft;setP(k,s=>{s.order=keys});ev(k,'order',{order:keys},'Reordered the slides');render();
+   const n=document.getElementById(k),ns=n&&n.querySelector('.strip');if(ns&&!ns.classList.contains('grid'))ns.scrollLeft=sl}})})}
 /* ============ cards ============ */
 function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.covers);
  const covers=Object.entries(p.covers).map(([k,v])=>`<button class="cov ${ck===k?'on':''}" data-post="${p.key}" data-f="cover" data-v="${k}">${IMG(v[0])}<span>${esc(v[1])}</span></button>`).join('');
@@ -375,7 +393,8 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  const pend=pending().filter(e=>e.post===p.key).length;const badges=[nPick?`${nPick} ticked`:'',(s.note||'').trim()?'note':'',pend?`<span class="badge amb">${pend} not sent yet</span>`:''].filter(Boolean).map(t=>t.startsWith('<')?t:`<span class="badge">${t}</span>`).join('');
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${esc(p.title)}</b><span class="meta"><span>${esc(p.kind.replace(/·\s*\d+ slides?/,'· '+nSl+' slides'))}</span>${s.stage==='focus'?'<span>⭐ focus</span>':''}</span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
  <div class="chips">${[['focus','⭐ Focus'],['ready','✓ Ready'],['later','Later']].map(([v,t])=>`<button class="chip ${s.stage===v||(!s.stage&&v==='later')?'on':''}" data-post="${p.key}" data-f="stage" data-v="${v}">${t}</button>`).join('')}</div>
- <div class="strip">${slidesHtml(p,s)}</div>
+ <div class="reobar"><button class="chip ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'✓ Done reordering':'⇄ Reorder'}</button>${GRID.has(p.key)?'<span class="hint">Drag a slide to its new place (press and hold on a phone). The cover stays first.</span>':''}</div>
+ <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
  <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
  ${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}
  <div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption <span style="text-transform:none;letter-spacing:0">· ${s.caption!=null&&s.caption!==p.caption?'your edit':'my draft, edit it right here'}</span></b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>
@@ -458,6 +477,7 @@ document.addEventListener('click',e=>{
  const dy=e.target.closest('.day.has');if(dy){const its=(window._calItems||{})[dy.dataset.day]||[];const it=its.find(x=>x.key);if(it){OPEN.add('sched:'+it.key);saveOpen();renderSched();const el=document.querySelector(`[data-sopen="${it.key}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}else toast(its.map(x=>x.title).join(' · '));return}
  const mv=e.target.closest('button[data-moving]');if(mv){const k=mv.dataset.moving;let on;setP(k,s=>{s.moving=!s.moving;on=s.moving;s.movingAt=s.moving?new Date().toISOString():null});ev(k,'moving',{on},on?'Wants the moving cover':'Back to the still cover');render();return}
  const mr=e.target.closest('[data-more]');if(mr){SHOWN[mr.dataset.more]=(SHOWN[mr.dataset.more]||18)+24;render();return}
+ const ro=e.target.closest('[data-reorder]');if(ro){const k=ro.dataset.reorder;GRID.has(k)?GRID.delete(k):GRID.add(k);render();return}
  const sc=e.target.closest('[data-schedule],[data-capreset]');if(sc){if(sc.dataset.capreset){const k=sc.dataset.capreset;setP(k,s=>{s.caption=null});ev(k,'caption',{reset:true},'Caption back to my draft');render();return}
   const k=sc.dataset.schedule;let on;setP(k,s=>{s.schedule=!s.schedule;on=s.schedule;s.scheduleAt=s.schedule?new Date().toISOString():null;if(s.schedule)s.stage='ready'});ev(k,'schedule',{on},on?'READY: schedule it in Metricool':'Un-ticked ready to schedule');render();return}
  const hs=e.target.closest('button[data-herostatus]');if(hs){const k=hs.dataset.herostatus,v=hs.dataset.v;const s=ST.heroes={...(ST.heroes||{})};const cur=(s[k]&&typeof s[k]==='object')?s[k]:{};s[k]=v==='park'?{...cur,yes:false,status:'parked'}:{...cur,yes:true,status:v==='ready'?'ready':'working'};dirty('heroes');ev('covers','hero',{id:k,v},`Cover ${k}: ${v==='park'?'put away':v==='ready'?'ready to use':'has legs'}`);renderHeroes();return}
