@@ -297,7 +297,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='dde0f07c43';
+const APPV='dc171216f6';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -377,7 +377,7 @@ async function start(){$('#gate').remove();$('#app').hidden=false;$('#sendbar').
 function renderAll(){renderHeader();renderCal();renderSched();render();renderHeroes();renderPosted();renderFeed();updateSend();hydrate();initSort();initSecSort()}
 /* ============ feed mock-up ============ */
 function feedItems(){const stg=p=>P(p.key).stage||'later';const ord=Array.isArray((ST.feed||{}).order)?ST.feed.order:[];const pos=k=>{const i=ord.indexOf('post:'+k);return i<0?1e6:i};
- const plan=drafts().filter(p=>stg(p)==='focus').map((p,i)=>[p,i]).sort((a,b)=>(pos(a[0].key)-pos(b[0].key))||(a[1]-b[1])).map(t=>t[0]).map(p=>{const h=list(p,P(p.key))[0];return {kind:'plan',key:p.key,title:p.title,src:h.poster||h.src}});
+ const plan=drafts().filter(p=>stg(p)==='focus'&&!/^ad-/.test(p.key)/* 16 Dec: adverts (keys starting ad-) are not grid posts, so they stay out of the feed mock-up */).map((p,i)=>[p,i]).sort((a,b)=>(pos(a[0].key)-pos(b[0].key))||(a[1]-b[1])).map(t=>t[0]).map(p=>{const h=list(p,P(p.key))[0];return {kind:'plan',key:p.key,title:p.title,src:h.poster||h.src}});
  const sch=sched().slice().reverse().map(p=>{const m=p.sched.ig||p.sched.tt;return {kind:'sched',key:p.key,title:p.title,src:(m.media||[])[0]||'',date:m.date}});
  const posted=((D.feed&&D.feed.posted)||[]).map(x=>({kind:'posted',key:x.key,title:x.name,src:x.src,sp:x.sp,date:x.date,type:x.type,approx:x.approx,pinned:x.pinned}));
  return {plan,sch,posted}}
