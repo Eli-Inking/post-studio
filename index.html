@@ -262,7 +262,7 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .offline{background:var(--ambersoft);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:13px}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .tip{margin:0 0 6px}.tip>summary{font-size:12px;opacity:.6;cursor:pointer;list-style:none}.tip>summary::before{content:"ⓘ "}.usedb{display:block;font-size:12px;color:#b3261e;margin:2px 0}
-.pi,.hero{position:relative}.fx{position:absolute;top:4px;right:4px;z-index:2;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:600 12px/24px system-ui;cursor:pointer;padding:0}
+.pi,.hero{position:relative}.fx{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 14px/28px system-ui;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -299,7 +299,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='1c38bbaab4';
+const APPV='d3bccaaac0';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -535,10 +535,10 @@ document.addEventListener('click',e=>{
  const fw=e.target.closest('[data-flagwhy]');if(fw){const id=fw.dataset.id,why=fw.dataset.flagwhy,ctx=fw.dataset.ctx||'';const d=D.photos[id];ST.photoFlags=ST.photoFlags||{};ST.photoFlags[id]={flag:why,at:new Date().toISOString(),post:ctx};dirty('photoFlags');
   ev(ctx||'covers','flag',{id,why},`${why==='posted'?'Hid as ALREADY USED':'Hid as NEVER USE'}: ${id.startsWith('hero:')?id.slice(5):(d?d.desc:id)}`);$('#sheet').hidden=true;render();renderHeroes();return}
  const dp=e.target.closest('button[data-drop]');if(dp){const k=dp.dataset.post,id=dp.dataset.drop;const d=D.photos[id];
-  sheet(`<h3>Take this slide out?</h3><p class="hint">${esc(d?d.desc:id)}</p><button class="opt" data-dropwhy="post" data-post="${k}" data-id="${esc(id)}">Not for this post<small>It goes to the green box below, and stays available for other posts.</small></button><button class="opt" data-dropwhy="posted" data-post="${k}" data-id="${esc(id)}">Already posted<small>I'll mark it posted in your Photo Library. Never offered again.</small></button><button class="opt danger" data-dropwhy="never" data-post="${k}" data-id="${esc(id)}">Don't use this photo<small>I'll grade it Don't use in your Photo Library. Never offered again.</small></button><button class="chip" data-close="1" style="align-self:center">Cancel</button>`);return}
+  sheet(`<h3>Hide this photo?</h3><p class="hint">${esc(d?d.desc:id)}</p><button class="opt" data-dropwhy="post" data-post="${k}" data-id="${esc(id)}">Not for this post<small>It goes to the green box below, and stays available for other posts.</small></button><button class="opt" data-dropwhy="posted" data-post="${k}" data-id="${esc(id)}">Already used<small>It's already been posted. I'll mark it posted in your Photo Library. Never offered again.</small></button><button class="opt danger" data-dropwhy="never" data-post="${k}" data-id="${esc(id)}">Never use<small>I'll grade it Don't use in your Photo Library. Never offered again, anywhere.</small></button><button class="chip" data-close="1" style="align-self:center">Cancel (keep it)</button>`);return}
  const dw=e.target.closest('[data-dropwhy]');if(dw){const k=dw.dataset.post,id=dw.dataset.id,why=dw.dataset.dropwhy;const d=D.photos[id];setP(k,s=>{s.drop={...(s.drop||{}),[id]:true}});
   if(why!=='post'){ST.photoFlags[id]={flag:why,at:new Date().toISOString(),post:k};DIRTY.add('photoFlags')}
-  ev(k,'drop',{id,why},`${why==='post'?'Took out':why==='posted'?'Took out as ALREADY POSTED':"Took out as DON'T USE"}: ${d?d.desc:id}`);$('#sheet').hidden=true;render();return}
+  ev(k,'drop',{id,why},`${why==='post'?'Took out':why==='posted'?'Hid as ALREADY USED':'Hid as NEVER USE'}: ${d?d.desc:id}`);$('#sheet').hidden=true;render();return}
  if(e.target.closest('#lbx')||e.target.id==='lb'){closeLb();return}
  
  const rs=e.target.closest('img[data-rescue]');if(rs){e.preventDefault();const src=rs.dataset.big||rs.getAttribute('src')||rs.dataset.src;mediaURL(rs.dataset.big||rs.dataset.src||src).then(u=>{$('#lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$('#lbcap').textContent=rs.closest('label,.hero,figure')?.querySelector('span,figcaption')?.textContent||'';lb={post:null,i:0};$('#lbstage').innerHTML='';lbChrome();$('#lb').hidden=false});return}
