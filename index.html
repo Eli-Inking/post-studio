@@ -263,6 +263,8 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .tip{margin:0 0 6px}.tip>summary{font-size:12px;opacity:.6;cursor:pointer;list-style:none}.tip>summary::before{content:"ⓘ "}.usedb{display:block;font-size:12px;color:#b3261e;margin:2px 0}
 .pi,.hero{position:relative}.fx{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 14px/28px system-ui;cursor:pointer;padding:0}
+#pan-cal{display:none!important}.chip.feedtog{margin-left:auto}.chip.feedtog.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+@media (min-width:1180px){#app.wrap{max-width:1500px}#app:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 430px;column-gap:24px;align-items:start}#app>*{grid-column:1;min-width:0}#app>#pan-feed{grid-column:2;grid-row:1 / span 7;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
 </style>
 </head>
 <body>
@@ -299,7 +301,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='d3665a14d0';
+const APPV='73bb9d52ec';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -378,8 +380,9 @@ async function start(){$('#gate').remove();$('#app').hidden=false;$('#sendbar').
  renderAll();hydrate();checkBuild()}
 function renderAll(){renderHeader();renderCal();renderSched();render();renderHeroes();renderPosted();renderFeed();updateSend();hydrate();initSort();initSecSort()}
 /* ============ feed mock-up ============ */
+function onFeed(p){const s=P(p.key);return s.onfeed==null?(s.stage||'later')==='focus':!!s.onfeed}
 function feedItems(){const stg=p=>P(p.key).stage||'later';const ord=Array.isArray((ST.feed||{}).order)?ST.feed.order:[];const pos=k=>{const i=ord.indexOf('post:'+k);return i<0?1e6:i};
- const plan=drafts().filter(p=>stg(p)==='focus'&&!/^ad-/.test(p.key)/* 16 Dec: adverts (keys starting ad-) are not grid posts, so they stay out of the feed mock-up */).map((p,i)=>[p,i]).sort((a,b)=>(pos(a[0].key)-pos(b[0].key))||(a[1]-b[1])).map(t=>t[0]).map(p=>{const h=list(p,P(p.key))[0];return {kind:'plan',key:p.key,title:p.title,src:h.poster||h.src}});
+ const plan=drafts().filter(p=>onFeed(p)&&!/^ad-/.test(p.key)/* 16 Dec: adverts (keys starting ad-) are not grid posts, so they stay out of the feed mock-up */).map((p,i)=>[p,i]).sort((a,b)=>(pos(a[0].key)-pos(b[0].key))||(a[1]-b[1])).map(t=>t[0]).map(p=>{const h=list(p,P(p.key))[0];return {kind:'plan',key:p.key,title:p.title,src:h.poster||h.src}});
  const sch=sched().slice().reverse().map(p=>{const m=p.sched.ig||p.sched.tt;return {kind:'sched',key:p.key,title:p.title,src:(m.media||[])[0]||'',date:m.date}});
  const posted=((D.feed&&D.feed.posted)||[]).map(x=>({kind:'posted',key:x.key,title:x.name,src:x.src,sp:x.sp,date:x.date,type:x.type,approx:x.approx,pinned:x.pinned}));
  return {plan,sch,posted}}
@@ -458,7 +461,7 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
  const pend=pending().filter(e=>e.post===p.key).length;const badges=[nPick?`${nPick} ticked`:'',(s.note||'').trim()?'note':'',pend?`<span class="badge amb">${pend} not sent yet</span>`:''].filter(Boolean).map(t=>t.startsWith('<')?t:`<span class="badge">${t}</span>`).join('');
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${esc(p.title)}</b><span class="meta"><span>${esc(p.kind.replace(/·\s*\d+ slides?/,'· '+nSl+' slides'))}</span>${s.stage==='focus'?'<span>⭐ focus</span>':''}</span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
- <div class="chips">${[['focus','⭐ Focus'],['ready','✓ Ready'],['later','Later']].map(([v,t])=>`<button class="chip ${s.stage===v||(!s.stage&&v==='later')?'on':''}" data-post="${p.key}" data-f="stage" data-v="${v}">${t}</button>`).join('')}</div>
+ <div class="chips">${[['focus','⭐ Focus'],['ready','✓ Ready'],['later','Later']].map(([v,t])=>`<button class="chip ${s.stage===v||(!s.stage&&v==='later')?'on':''}" data-post="${p.key}" data-f="stage" data-v="${v}">${t}</button>`).join('')}<button type="button" class="chip feedtog ${onFeed(p)?'on':''}" data-feedtog="${p.key}">${onFeed(p)?'📱 On your feed ✓':'📱 Show on feed'}</button></div>
  <div class="reobar"><button class="chip ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'✓ Done reordering':'⇄ Reorder'}</button>${GRID.has(p.key)?'<span class="hint">Drag a slide to its new place (press and hold on a phone). The cover stays first.</span>':''}</div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
  <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
@@ -556,6 +559,7 @@ document.addEventListener('click',e=>{
  const pl=e.target.closest('[data-pool]');if(pl){const id=pl.dataset.pool;const s=ST.heroes={...(ST.heroes||{})};s.pool={...(s.pool||{}),[id]:true};dirty('heroes');const x=(D.eliPool||[]).find(y=>y[2]===id);ev('covers','newcover',{id},`Make a cover from: ${x?x[1]:id}`);renderHeroes();toast('Noted: I\'ll draft a cover on it');return}
  const j=e.target.closest('[data-jump]');if(j){const t=document.getElementById(j.dataset.jump);if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}return}
  if(e.target.closest('[data-foldall]')||e.target.closest('#foldposts')){const all=!!e.target.closest('[data-foldall]');document.querySelectorAll(all?'details.card,#grp-rest':'details.post').forEach(d=>d.open=false);return}
+ const ft=e.target.closest('[data-feedtog]');if(ft){const k=ft.dataset.feedtog,p=D.posts.find(x=>x.key===k),now=!onFeed(p);setP(k,s=>{s.onfeed=now});ev(k,'onfeed',{on:now},(now?'Showing on the feed: ':'Took off the feed: ')+p.title);render();return}
  const b=e.target.closest('button[data-f]');if(!b)return;const k=b.dataset.post,f=b.dataset.f,v=b.dataset.v;const p=D.posts.find(x=>x.key===k);let nv;
  setP(k,s=>{s[f]=(f==='verdict'||f==='ask'||f==='stage')&&s[f]===v?'':v;nv=s[f];
   if(f==='ask'&&s.ask){const PH='[the description you pick goes here]';if(p&&!String(p.caption).includes(PH)){const cur=s.caption!=null?s.caption:p.caption;const i=cur.indexOf('\n\nComment');s.caption=s.ask+(i>=0?cur.slice(i):'')}
