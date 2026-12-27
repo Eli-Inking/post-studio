@@ -326,6 +326,8 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 /* 27 Dec (Eli): no page title; the one-line status and Refresh stay, small */
 .topline h1{display:none}.topline .status{font-size:12px;opacity:.65}
 @media (min-width:1180px){#app.wrap{max-width:none;padding-left:var(--phr,40px)}#app:not([hidden]){padding-right:calc(var(--phw,400px) + var(--phr,40px) + 48px)}}
+#jump{display:none!important}
+@media (min-width:1180px){#app.wrap{padding-top:28px}.sendbar{right:calc(var(--phw,400px) + var(--phr,28px) + 48px)}.fmark{margin-top:14px}}
 </style>
 </head>
 <body>
@@ -362,7 +364,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='9ffd7b6922';
+const APPV='cb7843441b';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -447,7 +449,7 @@ function feedItems(){const stg=p=>P(p.key).stage||'later';const ord=Array.isArra
  const sch=sched().slice().reverse().map(p=>{const m=p.sched.ig||p.sched.tt;return {kind:'sched',key:p.key,title:p.title,src:(m.media||[])[0]||'',date:m.date}});
  const posted=((D.feed&&D.feed.posted)||[]).map(x=>({kind:'posted',key:x.key,title:x.name,src:x.src,sp:x.sp,date:x.date,type:x.type,approx:x.approx,pinned:x.pinned}));
  return {plan,sch,posted}}
-function fitPhone(){const z=document.querySelector('#feed .phz');if(!z)return;const wide=window.matchMedia&&matchMedia('(min-width:1180px)').matches;const s=wide?Math.min((innerHeight-150)/968,0.93):Math.min(1,(z.parentElement.clientWidth||452)/452);const pf=document.getElementById('pan-feed');const tp=Math.max(40,Math.round((innerHeight-(968*s+46))/2));if(pf){pf.style.top=wide?tp+'px':'';pf.style.right=wide?tp+'px':''}document.documentElement.style.setProperty('--phr',tp+'px');z.style.setProperty('--z',s);z.style.width=452*s+'px';z.style.height=968*s+'px';document.documentElement.style.setProperty('--phw',452*s+'px')}
+function fitPhone(){const z=document.querySelector('#feed .phz');if(!z)return;const wide=window.matchMedia&&matchMedia('(min-width:1180px)').matches;const PAD=28;const s=wide?Math.min((innerHeight-2*PAD-44)/968,1):Math.min(1,(z.parentElement.clientWidth||452)/452);const pf=document.getElementById('pan-feed');const tp=PAD;if(pf){pf.style.top=wide?tp+'px':'';pf.style.right=wide?tp+'px':''}document.documentElement.style.setProperty('--phr',tp+'px');z.style.setProperty('--z',s);z.style.width=452*s+'px';z.style.height=968*s+'px';document.documentElement.style.setProperty('--phw',452*s+'px')}
 addEventListener('resize',()=>fitPhone());
 function renderFeed(){const el=$('#feed');if(!el)return;if(window.matchMedia&&matchMedia('(min-width:1180px)').matches){const pf=$('#pan-feed');if(pf)pf.open=true}const {plan,sch,posted}=feedItems();const lab=(ST.feed||{}).marks===true;const fb=$('#flab');if(fb)fb.textContent=lab?'Hide labels (see it clean)':'Show labels';
  const ps=document.getElementById('phs');const top=ps?ps.scrollTop:0;
