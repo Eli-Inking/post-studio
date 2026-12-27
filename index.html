@@ -299,7 +299,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='d3bccaaac0';
+const APPV='d3665a14d0';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -443,6 +443,7 @@ function movTile(p,s,ck){if(p.r45)return '';const ready=p.moving&&p.moving[2]===
  return `<button class="cov movc ${s.moving?'on':''}" data-moving="${p.key}">${pic}<span>${lab}</span></button>`}
 /* Reorder (7 Dec 2026): GRID = posts currently shown as the small reorder grid (this visit only). */
 const GRID=new Set();
+function initPostSort(){if(!window.Sortable)return;document.querySelectorAll('#posts .plist').forEach(el=>{if(el._ps)return;el._ps=Sortable.create(el,{draggable:'details.post',handle:'summary',filter:'details.post[open]',preventOnFilter:false,animation:150,delay:220,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:8,ghostClass:'sec-ghost',onEnd:()=>{const all=[...document.querySelectorAll('#posts .plist details.post')].map(d=>d.id);ST.misc={...(ST.misc||{}),postOrder:all};dirty('misc');ev('posts','postorder',{order:all},'Reordered your posts: '+[...el.querySelectorAll('details.post')].map(d=>{const p=D.posts.find(q=>q.key===d.id);return p?p.title:d.id}).join(' → '))}})})}
 function initSort(){if(!window.Sortable)return;document.querySelectorAll('#posts details[open] .strip').forEach(el=>{if(el._s)return;const k=el.closest('.post').id;const before=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key).join('|');
  el._s=Sortable.create(el,{draggable:'figure.mv',filter:'.drop',preventOnFilter:false,animation:180,delay:el.classList.contains('grid')?120:180,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,ghostClass:'ghost',chosenClass:'chosen',swapThreshold:0.65,
   scroll:true,forceAutoScrollFallback:true,scrollSensitivity:90,scrollSpeed:16,bubbleScroll:true,
@@ -466,11 +467,11 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  <button class="golive ${s.schedule?'on':''}" data-schedule="${p.key}">${s.schedule?'✅ Ready: schedule it (tap to undo)':'☐ This is ready: schedule it'}</button>${s.schedule&&s.scheduleAt?`<p class="hint" style="margin:-6px 0 0">Ticked ${esc(fmtDT(s.scheduleAt))}. Send to Claude and I'll book it in Metricool (Instagram + TikTok twin) and tell you when it's done.</p>`:''}
  <div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div>${doneHtml(s.done)}</div></details>`}
 const drafts=()=>D.posts.filter(p=>p.status==='draft');
-function render(){const stg=p=>P(p.key).stage||'later';const F=drafts().filter(p=>stg(p)==='focus'),Rd=drafts().filter(p=>stg(p)==='ready'),L=drafts().filter(p=>stg(p)==='later');
+function render(){const stg=p=>P(p.key).stage||'later';const po=Array.isArray((ST.misc||{}).postOrder)?ST.misc.postOrder:[];const pp=k=>{const i=po.indexOf(k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
  $('#posts').innerHTML=`<h3 class="grp">⭐ Focusing on now (${F.length})</h3>`+(F.length?`<div class="plist">${F.map(card).join('')}</div>`:'<p class="empty">Open a post and tap <b>⭐ Focus on this</b> on the 2–3 you want ready first.</p>')
   +(Rd.length?`<h3 class="grp">✓ Ready to schedule (${Rd.length})</h3><div class="plist">${Rd.map(card).join('')}</div>`:'')
   +`<details class="fold" id="grp-rest" ${OPEN.has('grp-rest')||!F.length?'open':''}><summary>Everything else (${L.length}): all kept, nothing lost</summary><div class="plist" style="margin-top:8px">${L.map(card).join('')}</div></details>`;
- $('#sum-posts').textContent=`${F.length} in focus · ${Rd.length} ready · ${L.length} for later`;hydrate();initSort();updateSend();if(D.feed)renderFeed();document.querySelectorAll('.movph[data-bg]').forEach(el=>mediaURL(el.dataset.bg).then(u=>el.style.backgroundImage=`url('${u}')`))}
+ $('#sum-posts').textContent=`${F.length} in focus · ${Rd.length} ready · ${L.length} for later`;hydrate();initSort();initPostSort();updateSend();if(D.feed)renderFeed();document.querySelectorAll('.movph[data-bg]').forEach(el=>mediaURL(el.dataset.bg).then(u=>el.style.backgroundImage=`url('${u}')`))}
 /* ============ scheduled + posted + calendar ============ */
 const sched=()=>D.posts.filter(p=>p.status==='scheduled').sort((a,b)=>(a.sched.ig||a.sched.tt).date<(b.sched.ig||b.sched.tt).date?-1:1);
 function renderSched(){const S=sched();$('#sum-sched').textContent=S.length?`${S.length} booked`:'nothing booked';
