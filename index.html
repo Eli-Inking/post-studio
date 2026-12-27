@@ -386,6 +386,11 @@ body.marks .pnum,.pnum{display:none!important}
 #tmenu{position:fixed;z-index:60;width:210px;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.22),0 0 0 1px rgba(128,128,128,.25);padding:6px;display:flex;flex-direction:column;gap:2px}#tmenu[hidden]{display:none}#tmenu b{font-size:12px;font-weight:500;opacity:.55;padding:6px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tmenu button{border:0;background:none;color:inherit;text-align:left;font-size:14px;padding:8px 10px;border-radius:8px;cursor:pointer}#tmenu button:hover{background:rgba(128,128,128,.16)}
 /* 27 Dec (Eli): the shared number sits quietly before the title, e.g. '1) Good kitty tattoos' */
 body.marks .pnum,.pnum{display:inline!important;background:none!important;color:inherit!important;opacity:.45;font-weight:400!important;font-size:inherit!important;padding:0!important;margin:0 6px 0 0!important;min-width:0!important;height:auto!important;line-height:inherit!important;border-radius:0!important;vertical-align:baseline!important;font-variant-numeric:tabular-nums}
+/* 27 Dec: undo / redo */
+#undobar{position:fixed;left:24px;bottom:20px;z-index:40;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--bg);box-shadow:0 2px 12px rgba(0,0,0,.12),0 0 0 1px rgba(128,128,128,.2)}
+#undobar button{border:0;background:none;color:inherit;width:30px;height:28px;border-radius:9px;font-size:17px;line-height:1;cursor:pointer}#undobar button:hover:not(:disabled){background:rgba(128,128,128,.16)}#undobar button:disabled{opacity:.28;cursor:default}
+#umsg{font-size:13px;padding:0 10px 0 6px;white-space:nowrap}#umsg[hidden]{display:none}#umsg a{font-weight:600;text-decoration:underline;cursor:pointer;margin-left:6px}
+#gate~#undobar{display:none}
 </style>
 </head>
 <body>
@@ -398,7 +403,7 @@ body.marks .pnum,.pnum{display:inline!important;background:none!important;color:
 <details class="card" id="pan-sched" data-sec><summary><span class="chev"></span><h2>Scheduled in Metricool</h2><span class="hint" id="sum-sched" style="margin-left:auto"></span></summary><div class="pbody"><details class="tip"><summary>How this works</summary><p class="hint">These are booked and will go out by themselves. Tap one to see it. If something needs changing, write it there and send it to me.</p></details><div class="sched" id="sched"></div></div></details>
 <details class="card" id="sec-focus" data-sec open><summary><span class="chev"></span><h2>Focusing on <i id="n-focus"></i></h2></summary><div class="pbody"><div class="plist" id="list-focus"></div></div></details>
 <details class="card" id="sec-ready" data-sec open><summary><span class="chev"></span><h2>Ready to schedule <i id="n-ready"></i></h2></summary><div class="pbody"><div class="plist" id="list-ready"></div></div></details>
-<details class="card" id="sec-rest" data-sec><summary><span class="chev"></span><h2>Other drafts <i id="n-rest"></i></h2></summary><div class="pbody"><div class="plist" id="list-rest"></div></div></details>
+<details class="card" id="sec-rest" data-sec><summary><span class="chev"></span><h2>Later <i id="n-rest"></i></h2></summary><div class="pbody"><div class="plist" id="list-rest"></div></div></details>
 <section id="pan-posts" hidden><span id="sum-posts"></span><div id="posts"></div></section>
 <details class="card" id="pan-covers" data-sec open><summary><span class="chev"></span><h2>Cover photos of you</h2><span class="hint" id="sum-covers" style="margin-left:auto"></span></summary><div class="pbody"><details class="tip"><summary>How this works</summary><p class="hint">New photos of you land under <b>Your call</b>: <b>Has legs</b> to work on it, <b>Not for me</b> to put it away. In <b>Working on it</b>, write what to change. Nothing is deleted.</p></details><div id="heroes"></div></div></details>
 <details class="card" id="pan-posted" data-sec><summary><span class="chev"></span><h2>Posted</h2><span class="hint" id="sum-posted" style="margin-left:auto"></span></summary><div class="pbody"><div id="posted"></div></div></details>
@@ -423,7 +428,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='ae3512bcee';
+const APPV='3b28f59c3f';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -767,6 +772,28 @@ document.addEventListener('keydown',e=>{if(!lb)return;if(e.key==='Escape'){close
  document.addEventListener('touchstart',e=>{if(lb&&st()&&st().contains(e.target)){x0=e.touches[0].clientX;y0=e.touches[0].clientY}else x0=null},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null||!lb)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){const v=lbData();if(!v)return;const ni=lb.i+(dx<0?1:-1);if(ni>=0&&ni<v.items.length){lb.i=ni;show()}}},{passive:true})})();
 addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show()});
+
+/* ===== 27 Dec (Eli): undo / redo. Covers post changes (status, cover, order, slides, caption), the feed order and feed switches.
+   Cmd+Z undoes, Cmd+Shift+Z or Cmd+Y redoes (left alone while typing in a box, so normal text undo still works). ===== */
+(()=>{const PARTS=['posts','feed','misc','heroes'];let SNAP=null,PEND=null,BUSY=false,UN=[],RE=[],lastAt=0,tt=null;
+ const snap=()=>{const o={};PARTS.forEach(k=>o[k]=ST[k]);return JSON.stringify(o)};
+ const bar=document.createElement('div');bar.id='undobar';bar.innerHTML='<button id="ubtn" title="Undo (⌘Z)" disabled>↶</button><button id="rbtn" title="Redo (⇧⌘Z)" disabled>↷</button><span id="umsg" hidden></span>';document.body.appendChild(bar);
+ const upd=()=>{document.getElementById('ubtn').disabled=!UN.length;document.getElementById('rbtn').disabled=!RE.length};
+ const say=(t,withUndo)=>{const m=document.getElementById('umsg');m.innerHTML=esc(t)+(withUndo?' <a data-undo>Undo</a>':'');m.hidden=false;clearTimeout(tt);tt=setTimeout(()=>m.hidden=true,6000)};
+ const _dirty=dirty;dirty=function(k){if(!BUSY&&SNAP){if(!PEND){PEND={before:SNAP,keys:new Set(),n:ST.events.length};queueMicrotask(commit)}PEND.keys.add(k)}_dirty(k)};
+ function commit(){const p=PEND;PEND=null;if(!p)return;const now=snap();if(now===p.before){return}const keys=[...p.keys].filter(k=>k.startsWith('post:')||PARTS.includes(k));if(!keys.length){SNAP=now;return}
+  const typing=/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||''),last=UN[UN.length-1];
+  if(typing&&last&&last.typing&&last.keys.join()===keys.join()&&Date.now()-lastAt<2500){/* one undo step per burst of typing */}else UN.push({before:p.before,keys,typing});if(UN.length>60)UN.shift();
+  lastAt=Date.now();RE=[];SNAP=now;upd();
+  const e=ST.events[ST.events.length-1];if(e&&ST.events.length>p.n&&(e.kind==='stage'||e.kind==='schedule')){const pp=D.posts.find(q=>q.key===e.post);const t=pp?pp.title:'Post';const s=ST.posts[e.post]||{};say(s.schedule?`“${t}” moved to Ready to schedule`:s.stage==='focus'?`“${t}” moved to Focusing on`:`“${t}” moved to Later, further down the page`,true)}}
+ function put(e,to,from,word){const b=JSON.parse(e.before);BUSY=true;e.keys.forEach(k=>{if(k.startsWith('post:')){const key=k.slice(5);if(b.posts&&b.posts[key])ST.posts[key]=b.posts[key];else delete ST.posts[key]}else ST[k]=b[k];_dirty(k)});ev('page',word,{keys:e.keys},word==='undo'?'Undid the last change':'Redid the change');BUSY=false;SNAP=snap();upd();render();renderFeed();say(word==='undo'?'Undone':'Redone')}
+ function undo(){if(PEND)commit();const e=UN.pop();if(!e)return;RE.push({before:snap(),keys:e.keys});put(e,RE,UN,'undo')}
+ function redo(){if(PEND)commit();const e=RE.pop();if(!e)return;UN.push({before:snap(),keys:e.keys});put(e,UN,RE,'redo')}
+ bar.addEventListener('click',e=>{if(e.target.id==='ubtn'||e.target.closest('[data-undo]'))undo();else if(e.target.id==='rbtn')redo()});
+ document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey))return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;e.preventDefault();(k==='y'||e.shiftKey)?redo():undo()});
+ const _save=save;save=async function(){await _save();if(!PEND&&!BUSY&&ST)SNAP=snap()};
+ setInterval(()=>{if(!SNAP&&!PEND&&typeof ST==='object'&&ST&&ST.posts&&typeof D==='object'&&D)SNAP=snap()},400);
+})();
 </script>
 </body>
 </html>
