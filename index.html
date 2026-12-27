@@ -373,6 +373,7 @@ details.post[open]{scroll-margin-top:16px}
 #refreshbtn{margin-left:0!important;border:0!important;background:none!important;padding:0!important;font-size:11.500px!important;text-decoration:underline;text-underline-offset:2px;color:inherit}
 #app>details.card>summary .hint{margin-left:6px!important;order:1}#app>details.card>summary .chev{order:2}
 #lbgo{margin-right:8px}
+.p3 .fl.num{min-width:26px;height:26px;line-height:26px;font-size:14px;border-radius:13px;left:6px;bottom:6px}
 </style>
 </head>
 <body>
@@ -410,7 +411,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='a364a91cf7';
+const APPV='a5de36032c';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
