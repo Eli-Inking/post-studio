@@ -428,7 +428,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='3b28f59c3f';
+const APPV='a5c582f8fe';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -653,7 +653,7 @@ function renderHeader(){$('#foot').textContent=`Built ${D.built.replace('T',' ')
 /* ============ heroes ============ */
 function heroState(x){const v=(ST.heroes||{})[x[2]];const o=v&&typeof v==='object'?v:{};if(o.yes)return o.status==='ready'?'ready':'work';if(o.status==='parked')return 'parked';return x[3]==='new'?'decide':'parked'}
 function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];return v&&typeof v==='object'?v:{}};
- const used=x=>(D.heroUsed||{})[x[2]];const ub=x=>{const u=used(x);return u?`<b class="usedb">Used in: ${esc(u.map(o=>o.title+(o.status==='posted'?' (posted)':'')).join(', '))}</b>`:''};
+ const used=x=>{const u=((D.heroUsed||{})[x[2]]||[]).filter(o=>{if(!o.opt||o.status!=='draft')return true;const ck=(ST.posts[o.key]||{}).cover;return !!ck&&(o.names||[]).some(n=>n.replace('00-cover-','').startsWith(ck))});return u.length?u:null}; /* 27 Dec: a photo that is only offered as an option on a draft is not 'used' yet */const ub=x=>{const u=used(x);return u?`<b class="usedb">Used in: ${esc(u.map(o=>o.title+(o.status==='posted'?' (posted)':'')).join(', '))}</b>`:''};
  const older=x=>{const vs=x[4]||[];return vs.length?`<details class="fold"><summary style="font-size:12px">Earlier versions (${vs.length})</summary><div class="vgrid">${vs.map(o=>`<figure>${IMG(o[0],'data-rescue="1"')}<figcaption>${esc(o[1])}</figcaption></figure>`).join('')}</div></details>`:''};
  const btn=(x,v,t,c)=>`<button class="chip ${c||''}" data-herostatus="${x[2]}" data-v="${v}">${t}</button>`;
  const work=x=>{const v=get(x);return `<div class="hero picked"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<textarea data-heronote="${x[2]}" placeholder="What to change next">${esc(v.note||'')}</textarea><div class="chips">${btn(x,'ready','✓ Ready to use')}${btn(x,'park','Put away')}</div>${doneHtml(v.done)}${older(x)}</div>`};
