@@ -357,6 +357,13 @@ header.top{order:98;margin-top:28px;opacity:.6}header.top .topline{gap:12px}#foo
 #app>details.card>summary .hint{order:3}
 /* 27 Dec: logo and highlight covers at their true zoom (re-cut from the screenshot) */
 .p3 .ph-hl i{background-size:100%!important;width:57px;height:57px;box-shadow:0 0 0 1.500px rgba(128,128,128,.32)}
+/* 27 Dec: quiet post body */
+.rcpt{margin:0;font-size:12.500px;opacity:.55}
+.pick{border:0!important;background:none!important;padding:0!important}.pick>summary{font-size:13.500px!important;font-weight:500!important;opacity:.75;list-style:none;cursor:pointer}.pick>summary::-webkit-details-marker{display:none}.pick>summary::before{content:"+ "}.pick[open]>summary::before{content:"– "}.pick>p.hint{display:none}
+.lnote>summary{font-size:13.500px;font-weight:500;opacity:.75;cursor:pointer;list-style:none}.lnote>summary::-webkit-details-marker{display:none}.lnote>summary::before{content:"+ "}.lnote[open]>summary::before{content:"– "}.lnote .resp{margin-top:8px}.lnote .resp .chip{display:none}
+details.post summary .stat:not(.go):not(.ok),details.post summary .badges{display:none}
+.capbox>b.hint{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:500;opacity:.75}
+.choice>b{font-size:13px;font-weight:500;opacity:.75;text-transform:none;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -394,7 +401,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='24c83e8efc';
+const APPV='1f5c10504b';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -540,7 +547,7 @@ function pickHtml(p,s){const dr=s.drop||{};const gone=list(p,s).filter((x,i)=>i>
  const pk=s.picks||{};const n=items.filter(x=>pk[x[2]]).length;const q=(SHOWN[p.key+':q']||'').toLowerCase();const shown=SHOWN[p.key]||18;
  const vis=q?items.filter(x=>x[1].toLowerCase().includes(q)):items;const ticked=vis.filter(x=>pk[x[2]]),rest=vis.filter(x=>!pk[x[2]]);const nBest=q?0:rest.filter(x=>x[4]).length;const page=[...ticked,...rest.slice(0,Math.max(0,nBest+shown-ticked.length))];
  const goneHtml=gone.map(x=>`<label class="pi was">${IMG(x.src||x.poster,'data-rescue="1"')}<span><input type="checkbox" data-undrop="${esc(x.id)}" data-post="${p.key}"> You took this out: tick to put it back</span></label>`).join('');
- return `<details class="pick" ${s.stage==='focus'||n?'open':''}><summary>Pick more photos (${items.length}${n?`, ${n} ticked`:''})</summary><p class="hint" style="margin:6px 0 0">${esc(p.pick.hint||'')}</p>
+ return `<details class="pick" ${n?'open':''}><summary>Add photos${n?` · ${n} ticked`:''}</summary><p class="hint" style="margin:6px 0 0">${esc(p.pick.hint||'')}</p>
  <div class="tools"><input type="search" placeholder="Search: cat, red, spine, healed…" value="${esc(SHOWN[p.key+':q']||'')}" data-pq="${p.key}"><span class="hint">${vis.length} shown of ${items.length}</span></div>
  ${(()=>{const pi=x=>`<label class="pi ${pk[x[2]]?'on':''}"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="${p.key}" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span><input type="checkbox" data-pick="${esc(x[2])}" data-post="${p.key}" ${pk[x[2]]?'checked':''}> ${esc(x[1])}</span></label>`;
   const bestAll=items.filter(x=>x[4]),bestN=bestAll.length,B=page.filter(x=>x[4]),O=page.filter(x=>!x[4]);
@@ -562,6 +569,7 @@ function initSort(){if(!window.Sortable)return;document.querySelectorAll('#app d
   onEnd:()=>{el.classList.remove('dragging');const keys=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key);if(keys.join('|')===before)return;const sl=el.scrollLeft;setP(k,s=>{s.order=keys});ev(k,'order',{order:keys},'Reordered the slides');render();
    const n=document.getElementById(k),ns=n&&n.querySelector('.strip');if(ns&&!ns.classList.contains('grid'))ns.scrollLeft=sl}})})}
 /* ============ cards ============ */
+function receipt(p){const r=p.receipt;if(!r||!r.at)return '';const t=Date.parse(r.at);if(!(Date.now()-t<72e5))return '';if((ST.events||[]).some(e=>e.post===p.key&&e.at>r.at))return '';return `<p class="rcpt">Updated ${esc(fmtDT(r.at))}: ${esc(r.text||'')}</p>`}
 function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.covers);
  const covers=Object.entries(p.covers).map(([k,v])=>`<button class="cov ${ck===k?'on':''}" data-post="${p.key}" data-f="cover" data-v="${k}">${IMG(v[0])}<span>${esc(v[1])}</span></button>`).join('');
  const opts=p.options?`<div class="choice"><b>Spine shots</b><div class="chips">${Object.entries(p.options).map(([k,v])=>{const ok=p.options[s.option]?s.option:first(p.options);return `<button class="chip ${ok===k?'on':''}" data-post="${p.key}" data-f="option" data-v="${k}">${esc(v[0])}</button>`}).join('')}</div></div>`:'';
@@ -573,10 +581,10 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  <div class="reobar"><button class="chip ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'✓ Done reordering':'⇄ Reorder'}</button>${GRID.has(p.key)?'<span class="hint">Drag a slide to its new place (press and hold on a phone). The cover stays first.</span>':''}</div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
  <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
- ${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}
+ ${receipt(p)}
  <div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption <span style="text-transform:none;letter-spacing:0">· ${s.caption!=null&&s.caption!==p.caption?'your edit':'my draft, edit it right here'}</span></b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>
  <button class="golive ${s.schedule?'on':''}" data-schedule="${p.key}">${s.schedule?'✅ Ready: schedule it (tap to undo)':'☐ This is ready: schedule it'}</button>${s.schedule&&s.scheduleAt?`<p class="hint" style="margin:-6px 0 0">Ticked ${esc(fmtDT(s.scheduleAt))}. Send to Claude and I'll book it in Metricool (Instagram + TikTok twin) and tell you when it's done.</p>`:''}
- <div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div>${doneHtml(s.done)}</div></details>`}
+ <details class="lnote" ${(s.note||'').trim()?'open':''}><summary>${(s.note||'').trim()?'Your note':'Leave a note'}</summary><div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div></details></div></details>`}
 const drafts=()=>D.posts.filter(p=>p.status==='draft');
 function render(){const stg=p=>P(p.key).stage||'later';const po=Array.isArray((ST.misc||{}).postOrder)?ST.misc.postOrder:[];const pp=k=>{const i=po.indexOf(k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
  const put=(id,arr,empty)=>{const l=$('#list-'+id);if(l)l.innerHTML=arr.length?arr.map(card).join(''):(empty||'');const n=$('#n-'+id);if(n)n.textContent=arr.length};
@@ -630,7 +638,7 @@ function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];retu
 /* ============ send to Claude ============ */
 function summary(evs){const by={};evs.forEach(e=>{(by[e.post||'general']=by[e.post||'general']||[]).push(e)});const title=k=>{const p=D.posts.find(x=>x.key===k);return p?p.title:k};
  return Object.entries(by).map(([k,es])=>`• ${title(k)}: ${es.map(e=>e.text).filter(Boolean).join('; ')}`).join('\n')}
-function updateSend(){const n=pending().length;$('#sendn').textContent=n;$('#sendbtn').disabled=!n;$('#sendbtn').querySelector('span').textContent=n?'Send to Claude':'Nothing to send'}
+function updateSend(){const n=pending().length;const sb=$('#sendbar');if(sb){const real=pending().some(e=>['note','schedule','schednote','heronote','newcover'].includes(e.kind));sb.style.display=real?'':'none'}$('#sendn').textContent=n;$('#sendbtn').disabled=!n;$('#sendbtn').querySelector('span').textContent=n?'Send to Claude':'Nothing to send'}
 $('#sendbtn').addEventListener('click',()=>{const evs=pending();if(!evs.length)return;const id=new Date().toISOString().slice(0,16).replace('T',' ');
  const b={id,at:new Date().toISOString(),dev:DEV,n:evs.length,status:'sent',summary:summary(evs)};evs.forEach(e=>e.batch=id);ST.batches.push(b);DIRTY.add('events');dirty('batches');updateSend();
  sheet(`<h3>Sent. Here's what I'll do</h3><pre>${esc(b.summary)}</pre><p class="hint">Saved to our shared notebook. I pick batches up automatically, or paste this line in our chat to get it done straight away:</p><pre>Apply my Post Studio batch ${esc(id)}</pre><button class="copy" data-copy="Apply my Post Studio batch ${esc(id)}">Copy that line</button><button class="chip" data-close="1" style="align-self:center">Close</button>`)});
