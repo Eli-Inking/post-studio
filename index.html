@@ -352,6 +352,8 @@ header.top{order:98;margin-top:28px;opacity:.6}header.top .topline{gap:12px}#foo
 #grp-rest{border:0!important;padding-top:0}#grp-rest>summary.grp{font-size:19px!important;font-weight:600!important;opacity:1!important}#grp-rest>summary.grp::before{display:none!important;content:none!important}
 #app.wrap{padding-top:28px}#posts>h3.grp:first-child{margin-top:0}
 #app>details.card>summary h2 i{font-style:normal;font-weight:400;opacity:.45;margin-left:6px;font-size:.85em}#app>details.card>summary{cursor:pointer;opacity:1;color:inherit}#app>details.card>summary h2{cursor:grab;color:inherit;opacity:1}#app>details.card{margin-top:22px}#app>details.card:first-of-type{margin-top:0}.plist{display:flex;flex-direction:column}
+/* 27 Dec (Eli): Send to Claude is quiet: small, pale, bottom left */
+.sendbar{padding-bottom:16px}.sendbar button{font-size:12.500px!important;font-weight:500!important;padding:7px 12px!important;background:color-mix(in srgb,var(--bg) 88%,var(--ink))!important;color:var(--ink)!important;box-shadow:0 0 0 1px rgba(128,128,128,.25)!important;opacity:.8;gap:7px!important}.sendbar button:hover{opacity:1}.sendbar button *{font-size:11px!important}
 </style>
 </head>
 <body>
@@ -389,7 +391,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='e2ec391059';
+const APPV='be3d4be051';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
