@@ -262,6 +262,7 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .offline{background:var(--ambersoft);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:13px}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .tip{margin:0 0 6px}.tip>summary{font-size:12px;opacity:.6;cursor:pointer;list-style:none}.tip>summary::before{content:"ⓘ "}.usedb{display:block;font-size:12px;color:#b3261e;margin:2px 0}
+.pi,.hero{position:relative}.fx{position:absolute;top:4px;right:4px;z-index:2;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:600 12px/24px system-ui;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='23faea26f9';
+const APPV='1c38bbaab4';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -430,7 +431,7 @@ function pickHtml(p,s){const dr=s.drop||{};const gone=list(p,s).filter((x,i)=>i>
  const goneHtml=gone.map(x=>`<label class="pi was">${IMG(x.src||x.poster,'data-rescue="1"')}<span><input type="checkbox" data-undrop="${esc(x.id)}" data-post="${p.key}"> You took this out: tick to put it back</span></label>`).join('');
  return `<details class="pick" ${s.stage==='focus'||n?'open':''}><summary>Pick more photos (${items.length}${n?`, ${n} ticked`:''})</summary><p class="hint" style="margin:6px 0 0">${esc(p.pick.hint||'')}</p>
  <div class="tools"><input type="search" placeholder="Search: cat, red, spine, healed…" value="${esc(SHOWN[p.key+':q']||'')}" data-pq="${p.key}"><span class="hint">${vis.length} shown of ${items.length}</span></div>
- ${(()=>{const pi=x=>`<label class="pi ${pk[x[2]]?'on':''}">${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span><input type="checkbox" data-pick="${esc(x[2])}" data-post="${p.key}" ${pk[x[2]]?'checked':''}> ${esc(x[1])}</span></label>`;
+ ${(()=>{const pi=x=>`<label class="pi ${pk[x[2]]?'on':''}"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="${p.key}" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span><input type="checkbox" data-pick="${esc(x[2])}" data-post="${p.key}" ${pk[x[2]]?'checked':''}> ${esc(x[1])}</span></label>`;
   const bestAll=items.filter(x=>x[4]),bestN=bestAll.length,B=page.filter(x=>x[4]),O=page.filter(x=>!x[4]);
   return (goneHtml?`<div class="pgrid">${goneHtml}</div>`:'')+(bestN&&!q?`<h4 class="pgh">Best fits for this post (${bestN})${p.pick.rule?` · ${esc(p.pick.rule)}`:''}</h4><div class="pgrid">${B.map(pi).join('')}</div>`:'')
    +(O.length?`${bestN&&!q?`<h4 class="pgh">Everything else, best match first</h4>`:''}<div class="pgrid">${O.map(pi).join('')}</div>`:'')})()}
@@ -504,16 +505,16 @@ function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];retu
  const used=x=>(D.heroUsed||{})[x[2]];const ub=x=>{const u=used(x);return u?`<b class="usedb">Used in: ${esc(u.map(o=>o.title+(o.status==='posted'?' (posted)':'')).join(', '))}</b>`:''};
  const older=x=>{const vs=x[4]||[];return vs.length?`<details class="fold"><summary style="font-size:12px">Earlier versions (${vs.length})</summary><div class="vgrid">${vs.map(o=>`<figure>${IMG(o[0],'data-rescue="1"')}<figcaption>${esc(o[1])}</figcaption></figure>`).join('')}</div></details>`:''};
  const btn=(x,v,t,c)=>`<button class="chip ${c||''}" data-herostatus="${x[2]}" data-v="${v}">${t}</button>`;
- const work=x=>{const v=get(x);return `<div class="hero picked">${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<textarea data-heronote="${x[2]}" placeholder="What to change next">${esc(v.note||'')}</textarea><div class="chips">${btn(x,'ready','✓ Ready to use')}${btn(x,'park','Put away')}</div>${doneHtml(v.done)}${older(x)}</div>`};
- const decide=x=>`<div class="hero decide">${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,'work','Has legs','yes')}${btn(x,'park','Not for me')}</div>${older(x)}</div>`;
- const small=(x,label,v)=>`<div class="hero">${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,v,label)}</div>${doneHtml(get(x).done)}${older(x)}</div>`;
- const hs=D.heroes||[];const by=k=>hs.filter(x=>!used(x)&&heroState(x)===k);const U=hs.filter(used);const N=by('decide'),W=by('work'),R=by('ready'),Pk=by('parked');const grid=(a,f)=>`<div class="hgrid">${a.map(f).join('')}</div>`;
- const pool=(D.eliPool||[]).filter(x=>!(s.pool||{})[x[2]]);
+ const work=x=>{const v=get(x);return `<div class="hero picked"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<textarea data-heronote="${x[2]}" placeholder="What to change next">${esc(v.note||'')}</textarea><div class="chips">${btn(x,'ready','✓ Ready to use')}${btn(x,'park','Put away')}</div>${doneHtml(v.done)}${older(x)}</div>`};
+ const decide=x=>`<div class="hero decide"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,'work','Has legs','yes')}${btn(x,'park','Not for me')}</div>${older(x)}</div>`;
+ const small=(x,label,v)=>`<div class="hero"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,v,label)}</div>${doneHtml(get(x).done)}${older(x)}</div>`;
+ const hs=(D.heroes||[]).filter(x=>!flagged('hero:'+x[2]));const by=k=>hs.filter(x=>!used(x)&&heroState(x)===k);const U=hs.filter(used);const N=by('decide'),W=by('work'),R=by('ready'),Pk=by('parked');const grid=(a,f)=>`<div class="hgrid">${a.map(f).join('')}</div>`;
+ const pool=(D.eliPool||[]).filter(x=>!(s.pool||{})[x[2]]&&!flagged(x[2]));
  $('#heroes').innerHTML=(N.length?`<h3>Your call (${N.length})</h3>${grid(N,decide)}`:'')+(W.length?`<h3>Working on it (${W.length})</h3>${grid(W,work)}`:'')
   +(R.length?`<details class="fold"><summary>Ready to use (${R.length})</summary>${grid(R,x=>small(x,'Back to working on it','work'))}</details>`:'')
   +(Pk.length?`<details class="fold"><summary>Put away (${Pk.length}): bring one back any time</summary>${grid(Pk,x=>small(x,'Bring back','work'))}</details>`:'')
   /* 27 Dec (Eli): covers already used on a post are hidden altogether */
-  +(pool.length?`<details class="fold"><summary>Photos of you graded ★/Good that aren't covers yet (${pool.length})</summary><p class="hint">Tap <b>Make a cover</b> on any and I'll draft title ideas on it.</p><div class="hgrid">${pool.map(x=>`<div class="hero">${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips"><button class="chip yes" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
+  +(pool.length?`<details class="fold"><summary>Photos of you graded ★/Good that aren't covers yet (${pool.length})</summary><p class="hint">Tap <b>Make a cover</b> on any and I'll draft title ideas on it.</p><div class="hgrid">${pool.map(x=>`<div class="hero"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="covers" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips"><button class="chip yes" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
  const nD=N.length,nW=W.length;$('#sum-covers').textContent=[nD?`${nD} for your call`:'',nW?`${nW} in progress`:'',R.length?`${R.length} ready`:''].filter(Boolean).join(' · ')||'all decided';hydrate()}
 /* ============ send to Claude ============ */
 function summary(evs){const by={};evs.forEach(e=>{(by[e.post||'general']=by[e.post||'general']||[]).push(e)});const title=k=>{const p=D.posts.find(x=>x.key===k);return p?p.title:k};
@@ -529,6 +530,10 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 /* ============ clicks ============ */
 const OPEN=new Set((()=>{try{return JSON.parse(localStorage.getItem('ps.open')||'[]')}catch(e){return []}})());const saveOpen=()=>{try{localStorage.setItem('ps.open',JSON.stringify([...OPEN]))}catch(e){}};
 document.addEventListener('click',e=>{
+ const fxb=e.target.closest('[data-flagx]');if(fxb){e.preventDefault();e.stopPropagation();const id=fxb.dataset.flagx,ctx=fxb.dataset.ctx||'',hero=id.startsWith('hero:');const d=D.photos[id];const nm=hero?((D.heroes||[]).find(x=>'hero:'+x[2]===id)||[])[1]||id:(d?d.desc:id);
+  sheet(`<h3>Hide this ${hero?'cover':'photo'}?</h3><p class="hint">${esc(nm)}</p><button class="opt" data-flagwhy="posted" data-id="${esc(id)}" data-ctx="${esc(ctx)}">Already used<small>${hero?"It's been a cover already. It leaves this page.":"It's already been posted. I'll mark it posted in your Photo Library. Never offered again."}</small></button><button class="opt danger" data-flagwhy="never" data-id="${esc(id)}" data-ctx="${esc(ctx)}">Never use<small>${hero?"You don't want this as a cover. It leaves this page.":"I'll grade it Don't use in your Photo Library. Never offered again, anywhere."}</small></button><button class="chip" data-close="1" style="align-self:center">Cancel (keep it)</button>`);return}
+ const fw=e.target.closest('[data-flagwhy]');if(fw){const id=fw.dataset.id,why=fw.dataset.flagwhy,ctx=fw.dataset.ctx||'';const d=D.photos[id];ST.photoFlags=ST.photoFlags||{};ST.photoFlags[id]={flag:why,at:new Date().toISOString(),post:ctx};dirty('photoFlags');
+  ev(ctx||'covers','flag',{id,why},`${why==='posted'?'Hid as ALREADY USED':'Hid as NEVER USE'}: ${id.startsWith('hero:')?id.slice(5):(d?d.desc:id)}`);$('#sheet').hidden=true;render();renderHeroes();return}
  const dp=e.target.closest('button[data-drop]');if(dp){const k=dp.dataset.post,id=dp.dataset.drop;const d=D.photos[id];
   sheet(`<h3>Take this slide out?</h3><p class="hint">${esc(d?d.desc:id)}</p><button class="opt" data-dropwhy="post" data-post="${k}" data-id="${esc(id)}">Not for this post<small>It goes to the green box below, and stays available for other posts.</small></button><button class="opt" data-dropwhy="posted" data-post="${k}" data-id="${esc(id)}">Already posted<small>I'll mark it posted in your Photo Library. Never offered again.</small></button><button class="opt danger" data-dropwhy="never" data-post="${k}" data-id="${esc(id)}">Don't use this photo<small>I'll grade it Don't use in your Photo Library. Never offered again.</small></button><button class="chip" data-close="1" style="align-self:center">Cancel</button>`);return}
  const dw=e.target.closest('[data-dropwhy]');if(dw){const k=dw.dataset.post,id=dw.dataset.id,why=dw.dataset.dropwhy;const d=D.photos[id];setP(k,s=>{s.drop={...(s.drop||{}),[id]:true}});
