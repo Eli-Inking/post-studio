@@ -323,6 +323,8 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .p3 .ph-top{height:56px;padding-top:24px}.p3 .ph-name{font-size:22px}.p3 .ph-prof{padding-top:8px}
 #pan-posted,#pan-posts>div:first-child{display:none!important}
 @media (min-width:1180px){#app.wrap{max-width:1400px;padding-left:32px}#app:not([hidden]){padding-right:calc(var(--phw,400px) + 88px)}#app>#pan-feed{right:max(32px,calc((100vw - 1400px) / 2 + 32px))}}
+/* 27 Dec (Eli): no page title; the one-line status and Refresh stay, small */
+.topline h1{display:none}.topline .status{font-size:12px;opacity:.65}
 </style>
 </head>
 <body>
@@ -359,7 +361,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='6d198e9b88';
+const APPV='20d6073468';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
