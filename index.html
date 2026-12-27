@@ -328,6 +328,27 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 @media (min-width:1180px){#app.wrap{max-width:none;padding-left:var(--phr,40px)}#app:not([hidden]){padding-right:calc(var(--phw,400px) + var(--phr,40px) + 48px)}}
 #jump{display:none!important}
 @media (min-width:1180px){#app.wrap{padding-top:28px}.sendbar{right:calc(var(--phw,400px) + var(--phr,28px) + 48px)}.fmark{margin-top:14px}}
+
+/* ===== 27 Dec: type and hierarchy pass ===== */
+body,body *:not(svg):not(svg *){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif!important}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+/* every section title looks the same */
+.grp,#app>details.card>summary h2{font-size:19px!important;font-weight:600!important;letter-spacing:-.015em;line-height:1.25;margin:0}
+h3.grp{margin:34px 0 14px}#posts>h3.grp:first-child{margin-top:6px}
+.grp i{font-style:normal;font-weight:400;opacity:.45;margin-left:6px;font-size:.85em}
+#grp-rest{margin-top:34px}#grp-rest>summary.grp{cursor:pointer;margin:0 0 14px;list-style:none;display:flex;align-items:center;gap:8px}#grp-rest>summary.grp::-webkit-details-marker{display:none}
+#grp-rest>summary.grp::after{content:"";width:7px;height:7px;border-right:1.500px solid currentColor;border-bottom:1.500px solid currentColor;transform:rotate(-45deg);opacity:.5;margin-left:4px}#grp-rest[open]>summary.grp::after{transform:rotate(45deg) translate(-2px,-2px)}
+#app>details.card{background:none;border:0;box-shadow:none;padding:0;margin-top:16px}
+#app>details.card>summary{padding:0;margin:0 0 14px;gap:8px}#app>details.card>summary .chev{order:2;transform:scale(.8);opacity:.55;background:none;border:0}#app>details.card>summary .hint{font-size:12.500px;opacity:.6}
+#app>details.card>.pbody{padding:0}
+#heroes h3,.fold>summary{font-size:14px!important;font-weight:500!important;opacity:.8;margin:18px 0 10px}
+.plist{gap:10px}
+details.post summary b{font-size:15.500px;font-weight:600;letter-spacing:-.01em}
+/* status, refresh and build line live quietly at the foot */
+header.top{order:98;margin-top:28px;opacity:.6}header.top .topline{gap:12px}#foot{order:99;font-size:11.500px;opacity:.45;margin:0 0 70px}
+#app.wrap{padding-top:22px}
+.sendbar{justify-content:flex-start;padding-left:28px}
+@media (max-width:1179px){.sendbar{padding-left:16px}}
 </style>
 </head>
 <body>
@@ -364,7 +385,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='c05892f8a0';
+const APPV='853907320c';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -549,9 +570,9 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  <div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div>${doneHtml(s.done)}</div></details>`}
 const drafts=()=>D.posts.filter(p=>p.status==='draft');
 function render(){const stg=p=>P(p.key).stage||'later';const po=Array.isArray((ST.misc||{}).postOrder)?ST.misc.postOrder:[];const pp=k=>{const i=po.indexOf(k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
- $('#posts').innerHTML=`<h3 class="grp">⭐ Focusing on now (${F.length})</h3>`+(F.length?`<div class="plist">${F.map(card).join('')}</div>`:'<p class="empty">Open a post and tap <b>⭐ Focus on this</b> on the 2–3 you want ready first.</p>')
-  +(Rd.length?`<h3 class="grp">✓ Ready to schedule (${Rd.length})</h3><div class="plist">${Rd.map(card).join('')}</div>`:'')
-  +`<details class="fold" id="grp-rest" ${OPEN.has('grp-rest')||!F.length?'open':''}><summary>Other drafts (${L.length})</summary><div class="plist" style="margin-top:8px">${L.map(card).join('')}</div></details>`;
+ $('#posts').innerHTML=`<h3 class="grp">Focusing on now <i>${F.length}</i></h3>`+(F.length?`<div class="plist">${F.map(card).join('')}</div>`:'<p class="empty">Open a post and tap <b>⭐ Focus on this</b> on the 2–3 you want ready first.</p>')
+  +(Rd.length?`<h3 class="grp">Ready to schedule <i>${Rd.length}</i></h3><div class="plist">${Rd.map(card).join('')}</div>`:'')
+  +`<details class="fold" id="grp-rest" ${OPEN.has('grp-rest')||!F.length?'open':''}><summary class="grp">Other drafts <i>${L.length}</i></summary><div class="plist" style="margin-top:8px">${L.map(card).join('')}</div></details>`;
  $('#sum-posts').textContent=`${F.length} in focus · ${Rd.length} ready · ${L.length} later`;hydrate();initSort();initPostSort();updateSend();if(D.feed)renderFeed();document.querySelectorAll('.movph[data-bg]').forEach(el=>mediaURL(el.dataset.bg).then(u=>el.style.backgroundImage=`url('${u}')`))}
 /* ============ scheduled + posted + calendar ============ */
 const sched=()=>D.posts.filter(p=>p.status==='scheduled').sort((a,b)=>(a.sched.ig||a.sched.tt).date<(b.sched.ig||b.sched.tt).date?-1:1);
