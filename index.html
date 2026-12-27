@@ -321,6 +321,8 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .fmark{display:block;margin:22px auto 0;border:0;background:none;color:inherit;opacity:.5;font:500 12.500px/1 system-ui,sans-serif;cursor:pointer;padding:6px 10px;border-radius:8px}.fmark:hover,.fmark.on{opacity:.9}.fmark.on{text-decoration:underline;text-underline-offset:3px}
 @media (min-width:1180px){#app:not([hidden]){padding-right:calc(var(--phw,400px) + 104px)}#app>#pan-feed{width:var(--phw,400px);right:36px;top:76px}#pan-feed .phone.p3{width:452px;height:968px}}
 .p3 .ph-top{height:56px;padding-top:24px}.p3 .ph-name{font-size:22px}.p3 .ph-prof{padding-top:8px}
+#pan-posted,#pan-posts>div:first-child{display:none!important}
+@media (min-width:1180px){#app.wrap{max-width:1400px;padding-left:32px}#app:not([hidden]){padding-right:calc(var(--phw,400px) + 88px)}#app>#pan-feed{right:max(32px,calc((100vw - 1400px) / 2 + 32px))}}
 </style>
 </head>
 <body>
@@ -357,7 +359,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='7cb2bcfce3';
+const APPV='6d198e9b88';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -442,7 +444,7 @@ function feedItems(){const stg=p=>P(p.key).stage||'later';const ord=Array.isArra
  const sch=sched().slice().reverse().map(p=>{const m=p.sched.ig||p.sched.tt;return {kind:'sched',key:p.key,title:p.title,src:(m.media||[])[0]||'',date:m.date}});
  const posted=((D.feed&&D.feed.posted)||[]).map(x=>({kind:'posted',key:x.key,title:x.name,src:x.src,sp:x.sp,date:x.date,type:x.type,approx:x.approx,pinned:x.pinned}));
  return {plan,sch,posted}}
-function fitPhone(){const z=document.querySelector('#feed .phz');if(!z)return;const wide=window.matchMedia&&matchMedia('(min-width:1180px)').matches;const s=wide?Math.min((innerHeight-150)/968,0.93):Math.min(1,(z.parentElement.clientWidth||452)/452);z.style.setProperty('--z',s);z.style.width=452*s+'px';z.style.height=968*s+'px';document.documentElement.style.setProperty('--phw',452*s+'px')}
+function fitPhone(){const z=document.querySelector('#feed .phz');if(!z)return;const wide=window.matchMedia&&matchMedia('(min-width:1180px)').matches;const s=wide?Math.min((innerHeight-150)/968,0.93):Math.min(1,(z.parentElement.clientWidth||452)/452);const pf=document.getElementById('pan-feed');if(pf)pf.style.top=wide?Math.max(64,Math.round((innerHeight-(968*s+46))/2))+'px':'';z.style.setProperty('--z',s);z.style.width=452*s+'px';z.style.height=968*s+'px';document.documentElement.style.setProperty('--phw',452*s+'px')}
 addEventListener('resize',()=>fitPhone());
 function renderFeed(){const el=$('#feed');if(!el)return;if(window.matchMedia&&matchMedia('(min-width:1180px)').matches){const pf=$('#pan-feed');if(pf)pf.open=true}const {plan,sch,posted}=feedItems();const lab=(ST.feed||{}).marks===true;const fb=$('#flab');if(fb)fb.textContent=lab?'Hide labels (see it clean)':'Show labels';
  const ps=document.getElementById('phs');const top=ps?ps.scrollTop:0;
@@ -544,7 +546,7 @@ const drafts=()=>D.posts.filter(p=>p.status==='draft');
 function render(){const stg=p=>P(p.key).stage||'later';const po=Array.isArray((ST.misc||{}).postOrder)?ST.misc.postOrder:[];const pp=k=>{const i=po.indexOf(k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
  $('#posts').innerHTML=`<h3 class="grp">⭐ Focusing on now (${F.length})</h3>`+(F.length?`<div class="plist">${F.map(card).join('')}</div>`:'<p class="empty">Open a post and tap <b>⭐ Focus on this</b> on the 2–3 you want ready first.</p>')
   +(Rd.length?`<h3 class="grp">✓ Ready to schedule (${Rd.length})</h3><div class="plist">${Rd.map(card).join('')}</div>`:'')
-  +`<details class="fold" id="grp-rest" ${OPEN.has('grp-rest')||!F.length?'open':''}><summary>Later (${L.length})</summary><div class="plist" style="margin-top:8px">${L.map(card).join('')}</div></details>`;
+  +`<details class="fold" id="grp-rest" ${OPEN.has('grp-rest')||!F.length?'open':''}><summary>Other drafts (${L.length})</summary><div class="plist" style="margin-top:8px">${L.map(card).join('')}</div></details>`;
  $('#sum-posts').textContent=`${F.length} in focus · ${Rd.length} ready · ${L.length} later`;hydrate();initSort();initPostSort();updateSend();if(D.feed)renderFeed();document.querySelectorAll('.movph[data-bg]').forEach(el=>mediaURL(el.dataset.bg).then(u=>el.style.backgroundImage=`url('${u}')`))}
 /* ============ scheduled + posted + calendar ============ */
 const sched=()=>D.posts.filter(p=>p.status==='scheduled').sort((a,b)=>(a.sched.ig||a.sched.tt).date<(b.sched.ig||b.sched.tt).date?-1:1);
