@@ -265,6 +265,26 @@ details.fold>summary{color:var(--muted);font-weight:500;cursor:pointer}
 .pi,.hero{position:relative}.fx{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 14px/28px system-ui;cursor:pointer;padding:0}
 #pan-cal{display:none!important}.chip.feedtog{margin-left:auto}.chip.feedtog.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
 @media (min-width:1180px){#app.wrap{max-width:1500px}#app:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 430px;column-gap:24px;align-items:start}#app>*{grid-column:1;min-width:0}#app>#pan-feed{grid-column:2;grid-row:1 / span 7;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
+
+/* 27 Dec: phone mock-up, to scale */
+.phone{aspect-ratio:440/956;height:auto;max-width:440px;border-radius:52px;border:10px solid #111;position:relative;box-shadow:0 0 0 2px #3a3a3c,0 18px 50px rgba(0,0,0,.28)}
+.phone svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.ph-status{display:flex;align-items:center;justify-content:space-between;padding:14px 30px 6px;font:600 15px/1 system-ui,sans-serif;position:relative}
+.ph-island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:104px;height:28px;border-radius:16px;background:#000}
+.ph-sys{display:flex;gap:6px;align-items:center}.ph-sys .sig{width:17px;height:11px;background:linear-gradient(90deg,currentColor 0 18%,transparent 18% 27%,currentColor 27% 45%,transparent 45% 54%,currentColor 54% 72%,transparent 72% 81%,currentColor 81%);clip-path:polygon(0 60%,18% 60%,18% 40%,45% 40%,45% 20%,72% 20%,72% 0,100% 0,100% 100%,0 100%)}
+.ph-sys .bat{width:24px;height:11px;border-radius:3.500px;background:currentColor;opacity:.9}
+.ph-top{padding:8px 16px 6px;font:700 21px/1.2 system-ui,sans-serif;align-items:center}.ph-top small{font-weight:400;font-size:15px}.ph-ic{display:flex;gap:18px}
+.ph-prof{padding:6px 16px 8px;gap:22px}.ph-av{width:84px;height:84px;padding:3px;background:conic-gradient(#c9a98e,#b6c4d8,#c9a98e)}.ph-av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ig);border:2px solid var(--ig);box-shadow:inset 0 0 0 40px rgba(128,128,128,.14)}
+.ph-stats{flex:1;justify-content:space-around;gap:0}.ph-stats b{font-size:17px}.ph-stats span{font-size:13px;color:var(--igink)}
+.ph-bio{font-size:14px}.ph-bio .lnk{color:#3b6fd6}
+.ph-btns{display:flex;gap:6px;padding:0 16px 10px}.ph-btns span{flex:1;text-align:center;font:600 13.500px/1 system-ui,sans-serif;padding:9px 0;border-radius:9px;background:rgba(128,128,128,.16)}
+.ph-hl{display:flex;gap:14px;padding:2px 16px 10px;overflow:hidden}.ph-hl div{flex:0 0 auto;text-align:center;font:11.500px/1.3 system-ui,sans-serif}.ph-hl i{display:block;width:62px;height:62px;border-radius:50%;margin:0 auto 4px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.1)}
+.ph-tabs{border-top:0}.ph-tabs span{padding:9px 0 7px;display:grid;place-items:center}.ph-tabs .on{border-top:0;border-bottom:1.500px solid var(--igink);margin-top:0}
+.fgrid{gap:1.500px}.ft{aspect-ratio:3/4}
+.ph-nav{display:flex;justify-content:space-around;align-items:center;padding:9px 10px 22px;border-top:1px solid rgba(128,128,128,.2);background:var(--ig)}.ph-nav svg{width:26px;height:26px}.ph-nav .me{width:26px;height:26px;border-radius:50%;background:rgba(128,128,128,.3);box-shadow:0 0 0 1.500px var(--igink)}
+.ph-homebar{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:36%;height:5px;border-radius:3px;background:var(--igink);opacity:.9}
+.phone.clean .ft.plan,.phone.clean .ft.sched{outline:0}
+@media (min-width:1180px){#app:not([hidden]){grid-template-columns:minmax(0,1fr) max-content}#app>#pan-feed{background:none;border:0;box-shadow:none;padding:0;overflow:visible;max-height:none;top:58px}#pan-feed>summary,#pan-feed .pbody>:not(#feed){display:none!important}#pan-feed .pbody{padding:0;margin:0}#pan-feed .phone{height:min(calc(100vh - 78px),956px);width:auto;max-width:none;margin:0}}
 </style>
 </head>
 <body>
@@ -301,7 +321,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='73bb9d52ec';
+const APPV='f5a51f3471';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -386,13 +406,24 @@ function feedItems(){const stg=p=>P(p.key).stage||'later';const ord=Array.isArra
  const sch=sched().slice().reverse().map(p=>{const m=p.sched.ig||p.sched.tt;return {kind:'sched',key:p.key,title:p.title,src:(m.media||[])[0]||'',date:m.date}});
  const posted=((D.feed&&D.feed.posted)||[]).map(x=>({kind:'posted',key:x.key,title:x.name,src:x.src,sp:x.sp,date:x.date,type:x.type,approx:x.approx,pinned:x.pinned}));
  return {plan,sch,posted}}
-function renderFeed(){const el=$('#feed');if(!el)return;const {plan,sch,posted}=feedItems();const lab=(ST.feed||{}).labels!==false;const fb=$('#flab');if(fb)fb.textContent=lab?'Hide labels (see it clean)':'Show labels';
+function renderFeed(){const el=$('#feed');if(!el)return;if(window.matchMedia&&matchMedia('(min-width:1180px)').matches){const pf=$('#pan-feed');if(pf)pf.open=true}const {plan,sch,posted}=feedItems();const lab=(ST.feed||{}).labels!==false;const fb=$('#flab');if(fb)fb.textContent=lab?'Hide labels (see it clean)':'Show labels';
  const ps=document.getElementById('phs');const top=ps?ps.scrollTop:0;
  const tile=x=>{const pic=x.sp?`<div class="fimg" data-sp="${esc(x.sp[0])}" data-spcol="${x.sp[1]}" data-sprow="${x.sp[2]}" data-spcols="${x.sp[3]}" data-sprows="${x.sp[4]}" data-fopen="${esc(x.kind+':'+(x.key||x.title))}"></div>`:IMG(x.src,`data-fopen="${esc(x.kind+':'+(x.key||x.title))}"`);
   const l=x.kind==='plan'?`⭐ ${x.title}`:x.kind==='sched'?`${fmtD(x.date,{day:'numeric',month:'short'})} · ${x.title}`:`${x.pinned?'📌 ':''}${x.date?fmtD(x.date,{day:'numeric',month:'short'}):''}${x.approx&&!x.pinned?'~':''}`;
   return `<div class="ft ${x.kind}" data-fkey="${esc('post:'+(x.key||''))}" title="${esc(x.title||'')}">${pic}${x.type==='reel'?'<span class="ico">▶</span>':''}${lab?`<span class="fl ${x.kind==='posted'?'dim':''}">${esc(l)}</span>`:''}</div>`};
  const nAll=plan.length+sch.length+posted.length;
- el.innerHTML=`<div class="phone"><div class="ph-top"><span>eli_inking</span><span>≡</span></div><div class="ph-prof"><div class="ph-av">EI</div><div class="ph-stats"><div><b>${nAll}</b><span>posts</span></div><div><b>30k</b><span>followers</span></div><div><b>·</b><span>following</span></div></div></div><div class="ph-bio"><b>Eli Inking</b><br>Tattoos, drawings, Bristol & guest spots<br><span style="color:var(--igmuted)">eliinking.co.uk</span></div><div class="ph-tabs"><span class="on">▦</span><span>▶</span><span>☺</span></div><div class="ph-scroll" id="phs"><div class="fgrid" id="fplan">${plan.map(tile).join('')}${sch.map(tile).join('')}${posted.map(tile).join('')}</div></div></div>`;
+ /* 27 Dec (Eli): a to-scale iPhone Pro Max (440 x 956) open on an Instagram-style profile; no logos, nothing fetched */
+ const ic={plus:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',reel:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 9.5v6l5-3z"/></svg>',tag:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="12" cy="12" r="2.3"/><path d="M8 20c.6-2.4 2-3.5 4-3.5s3.400 1.100 4 3.500M9 6l3-3 3 3"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>',msg:'<svg viewBox="0 0 24 24"><path d="M21 3L3 10.500l6.500 2.500L12 20z"/><path d="M9.500 13L21 3"/></svg>'};
+ const now=new Date();const clock=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+ el.innerHTML=`<div class="phone ${lab?'':'clean'}"><div class="ph-status"><b>${clock}</b><i class="ph-island"></i><span class="ph-sys"><i class="sig"></i><i class="bat"></i></span></div>
+ <div class="ph-top"><span>eli_inking <small>⌄</small></span><span class="ph-ic">${ic.plus}${ic.menu}</span></div>
+ <div class="ph-scroll" id="phs"><div class="ph-prof"><div class="ph-av"><span>EI</span></div><div class="ph-stats"><div><b>${nAll}</b><span>posts</span></div><div><b>30K</b><span>followers</span></div><div><b>·</b><span>following</span></div></div></div>
+ <div class="ph-bio"><b>Eli Inking</b><br>Tattoos, drawings, Bristol & guest spots<br><span class="lnk">eliinking.co.uk</span></div>
+ <div class="ph-btns"><span>Edit profile</span><span>Share profile</span></div>
+ <div class="ph-hl">${['Flash','Dates','Healed','Bristol','Life'].map(t=>`<div><i></i><span>${t}</span></div>`).join('')}</div>
+ <div class="ph-tabs"><span class="on">${ic.grid}</span><span>${ic.reel}</span><span>${ic.tag}</span></div>
+ <div class="fgrid" id="fplan">${plan.map(tile).join('')}${sch.map(tile).join('')}${posted.map(tile).join('')}</div></div>
+ <div class="ph-nav">${ic.home}${ic.search}${ic.plus}${ic.reel}<i class="me"></i></div><i class="ph-homebar"></i></div>`;
  $('#sum-feed').textContent=`${plan.length} in focus · ${sch.length} booked · ${posted.length} posted`;$('#feednote').textContent=(D.feed&&D.feed.note)||'';
  el.querySelectorAll('.fimg[data-sp]').forEach(d=>{const C=+d.dataset.spcols,R=+d.dataset.sprows,c=+d.dataset.spcol,r=+d.dataset.sprow;d.style.backgroundSize=`${C*100}% ${R*100}%`;d.style.backgroundPosition=`${C>1?c/(C-1)*100:0}% ${R>1?r/(R-1)*100:0}%`;mediaURL(d.dataset.sp).then(u=>{if(u)d.style.backgroundImage=`url('${u}')`})});
  hydrate(el);setTimeout(()=>{const p=document.getElementById('phs');if(p)p.scrollTop=top},0);
