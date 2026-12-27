@@ -298,7 +298,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='870e584455';
+const APPV='23faea26f9';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -512,7 +512,7 @@ function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];retu
  $('#heroes').innerHTML=(N.length?`<h3>Your call (${N.length})</h3>${grid(N,decide)}`:'')+(W.length?`<h3>Working on it (${W.length})</h3>${grid(W,work)}`:'')
   +(R.length?`<details class="fold"><summary>Ready to use (${R.length})</summary>${grid(R,x=>small(x,'Back to working on it','work'))}</details>`:'')
   +(Pk.length?`<details class="fold"><summary>Put away (${Pk.length}): bring one back any time</summary>${grid(Pk,x=>small(x,'Bring back','work'))}</details>`:'')
-  +(U.length?`<details class="fold"><summary>Already used as a cover (${U.length})</summary>${grid(U,x=>small(x,'Back to working on it','work'))}</details>`:'')
+  /* 27 Dec (Eli): covers already used on a post are hidden altogether */
   +(pool.length?`<details class="fold"><summary>Photos of you graded ★/Good that aren't covers yet (${pool.length})</summary><p class="hint">Tap <b>Make a cover</b> on any and I'll draft title ideas on it.</p><div class="hgrid">${pool.map(x=>`<div class="hero">${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips"><button class="chip yes" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
  const nD=N.length,nW=W.length;$('#sum-covers').textContent=[nD?`${nD} for your call`:'',nW?`${nW} in progress`:'',R.length?`${R.length} ready`:''].filter(Boolean).join(' · ')||'all decided';hydrate()}
 /* ============ send to Claude ============ */
