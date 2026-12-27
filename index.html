@@ -374,6 +374,7 @@ details.post[open]{scroll-margin-top:16px}
 #app>details.card>summary .hint{margin-left:6px!important;order:1}#app>details.card>summary .chev{order:2}
 #lbgo{margin-right:8px}
 .p3 .fl.num{min-width:26px;height:26px;line-height:26px;font-size:14px;border-radius:13px;left:6px;bottom:6px}
+body.marks .pnum,.pnum{display:none!important}
 </style>
 </head>
 <body>
@@ -411,7 +412,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='a5de36032c';
+const APPV='6788ce56e4';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -601,11 +602,11 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
 const drafts=()=>D.posts.filter(p=>p.status==='draft');
 function render(){feedItems();const stg=p=>P(p.key).stage||'later';const po=Array.isArray((ST.misc||{}).postOrder)?ST.misc.postOrder:[];const pp=k=>{const i=po.indexOf(k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
  const put=(id,arr,empty)=>{const l=$('#list-'+id);if(l)l.innerHTML=arr.length?arr.map(card).join(''):(empty||'');const n=$('#n-'+id);if(n)n.textContent=arr.length};
- put('focus',F,'<p class="empty">Open a post and tap <b>⭐ Focus</b> on the ones you want ready first.</p>');put('ready',Rd,'');put('rest',L,'');const sr=$('#sec-ready');if(sr)sr.style.display=Rd.length?'':'none';
+ put('focus',F,'<p class="empty">Open a post and tap <b>⭐ Focus</b> on the ones you want ready first.</p>');put('ready',Rd,'');put('rest',L,'');const sr=$('#sec-ready');if(sr)sr.style.display=Rd.length?'':'none';const so=$('#sec-rest');if(so)so.style.display=L.length?'':'none';
  $('#sum-posts').textContent=`${F.length} in focus · ${Rd.length} ready · ${L.length} later`;hydrate();initSort();initPostSort();updateSend();if(D.feed)renderFeed();document.querySelectorAll('.movph[data-bg]').forEach(el=>mediaURL(el.dataset.bg).then(u=>el.style.backgroundImage=`url('${u}')`))}
 /* ============ scheduled + posted + calendar ============ */
 const sched=()=>D.posts.filter(p=>p.status==='scheduled').sort((a,b)=>(a.sched.ig||a.sched.tt).date<(b.sched.ig||b.sched.tt).date?-1:1);
-function renderSched(){const S=sched();$('#sum-sched').textContent=S.length?`${S.length} booked`:'nothing booked';
+function renderSched(){const S=sched();{const ps=$('#pan-sched');if(ps)ps.style.display=S.length?'':'none'}$('#sum-sched').textContent=S.length?`${S.length} booked`:'nothing booked';
  $('#sched').innerHTML=S.length?S.map(p=>{const m=p.sched.ig||p.sched.tt;const open=OPEN.has('sched:'+p.key);const note=(ST.schedNotes||{})[p.key]||'';
   return `<div><button class="srow" data-sopen="${p.key}">${IMG((m.media||[])[0]||'')}<span class="t"><b>${esc(p.title)}</b><span>${esc(fmtDT(m.date))}</span></span><span class="nets">${p.sched.ig?'<span class="net ig">Instagram</span>':''}${p.sched.tt?'<span class="net tt">TikTok</span>':''}</span></button>
   ${open?`<div class="card" style="margin-top:6px"><div class="strip">${(m.media||[]).map((u,i)=>`<figure><img src="${esc(u)}" alt="" data-lbs="${p.key}" data-i="${i}"><figcaption>${i+1}/${m.media.length}</figcaption></figure>`).join('')}</div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;margin:8px 0 0;background:var(--bg);border-radius:8px;padding:10px">${esc(m.text||'')}</pre>
