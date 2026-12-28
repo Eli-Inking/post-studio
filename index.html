@@ -484,6 +484,7 @@ body.ps-large #feed .pview{grid-column:2;grid-row:2;margin:0;align-items:flex-st
 body.ps-large #feed .pview:not(.psize) .seg3{flex-direction:column;align-items:stretch}body.ps-large #feed .pview:not(.psize) .seg3 button{text-align:left;display:flex;justify-content:space-between;gap:16px}
 body.ps-large #feed #fmark{grid-column:2;grid-row:4;margin:10px 0 0!important;text-align:left;padding-left:0}
 body.keys .chev[data-kbd]::after{left:0;transform:none;font-size:10px}
+#dockpop kbd{display:inline-block;min-width:16px;text-align:center;font:600 11px/1 -apple-system,system-ui,sans-serif;padding:3px 4px;margin-right:9px;border-radius:5px;background:rgba(128,128,128,.2);opacity:.8}
 </style>
 </head>
 <body>
@@ -521,7 +522,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='41c24c582c';
+const APPV='d209b09b5c';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -942,7 +943,8 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  const close=()=>{pop.hidden=true;pop.dataset.kind=''};
  const place=()=>{const r=bar.getBoundingClientRect();pop.style.left=r.left+'px';pop.style.bottom=(innerHeight-r.top+8)+'px'};
  const secs=()=>[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&getComputedStyle(d).display!=='none');
- function jump(){if(pop.dataset.kind==='jump'){close();return}pop.dataset.kind='jump';pop.innerHTML=secs().map(d=>{const h=d.querySelector('h2');const n=h.querySelector('i');const t=(h.childNodes[0].textContent||'').trim();return `<button data-jsec="${d.id}">${esc(t)}${n&&n.textContent?` <i>${esc(n.textContent)}</i>`:''}</button>`}).join('');place();pop.hidden=false}
+ function jump(){if(pop.dataset.kind==='jump'){close();return}pop.dataset.kind='jump';pop.innerHTML=secs().map((d,ix)=>{const h=d.querySelector('h2');const n=h.querySelector('i');const t=(h.childNodes[0].textContent||'').trim();return `<button data-jsec="${d.id}"><span><kbd>${ix+1}</kbd>${esc(t)}</span>${n&&n.textContent?` <i>${esc(n.textContent)}</i>`:''}</button>`}).join('');place();pop.hidden=false}
+ document.addEventListener('keydown',e=>{if(pop.hidden||pop.dataset.kind!=='jump'||e.metaKey||e.ctrlKey)return;const m=/^Digit([1-9])$/.exec(e.code);if(!m)return;const b=pop.querySelectorAll('[data-jsec]')[+m[1]-1];e.preventDefault();e.stopImmediatePropagation();if(b)b.click()},true);
  const results=q=>{q=q.trim().toLowerCase();const stg=k=>{const s=ST.posts[k]||{};return s.schedule?'Ready':s.stage==='focus'?'Focusing on':'Later'};const ps=D.posts.filter(p=>document.getElementById(p.key)&&(!q||(p.title||'').toLowerCase().includes(q)||(p.caption||'').toLowerCase().includes(q))).sort((x,y)=>{const a=(x.title||'').toLowerCase().includes(q)?0:1,b=(y.title||'').toLowerCase().includes(q)?0:1;return a-b}).slice(0,8);return ps.length?ps.map((p,i)=>`<button data-jpost="${esc(p.key)}" class="${i?'':'first'}">${esc(p.title)} <i>${stg(p.key)}</i></button>`).join(''):'<p>No post matches that.</p>'};
  function find(){if(pop.dataset.kind==='find'){close();return}pop.dataset.kind='find';pop.innerHTML='<input id="findin" placeholder="Find a post…" autocomplete="off"><div id="findres"></div>';place();pop.hidden=false;const inp=document.getElementById('findin');document.getElementById('findres').innerHTML=results('');inp.focus();inp.addEventListener('input',()=>document.getElementById('findres').innerHTML=results(inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=pop.querySelector('[data-jpost]');if(f)f.click()}if(e.key==='Escape')close()})}
  document.addEventListener('click',e=>{const b=e.target.closest('button');
