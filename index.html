@@ -451,7 +451,7 @@ body.keys #undobar button:disabled{opacity:1}body.keys #undobar button:disabled>
 .pick .more{border:0!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font-size:13px;border-radius:9px;padding:7px 12px;margin-top:12px}
 @media (hover:hover){.pick .pi .fx{opacity:0;transition:opacity .15s}.pick .pi:hover .fx{opacity:1}}
 .capok{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;opacity:.55;margin-left:8px}
-body.keys #ubtn[data-kbd]::after{transform:translateX(-78%)}body.keys #rbtn[data-kbd]::after{transform:translateX(-22%)}
+body.keys #ubtn[data-kbd]::after{transform:translateX(-78%)}body.keys #rbtn[data-kbd]::after{transform:translateX(-22%)}body.keys .layseg button:nth-of-type(1)::after{transform:translateX(-80%)}body.keys .layseg button:nth-of-type(3)::after{transform:translateX(-20%)}
 .ft .pinico{width:17px!important;height:17px!important;top:8px!important;right:8px!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.35))!important}
 #pan-sched .srow .t b{font-weight:600}
 /* 28 Dec: the current post for shortcuts, ringed only while ⌘ or ⌥ is held */
@@ -506,7 +506,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='99bce0b86d';
+const APPV='b6ccba0fcb';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -884,7 +884,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
    Cmd+Z undoes, Cmd+Shift+Z or Cmd+Y redoes (left alone while typing in a box, so normal text undo still works). ===== */
 (()=>{const PARTS=['posts','feed','misc','heroes'];let SNAP=null,PEND=null,BUSY=false,UN=[],RE=[],lastAt=0,tt=null;
  const snap=()=>{const o={};PARTS.forEach(k=>o[k]=ST[k]);return JSON.stringify(o)};
- const bar=document.createElement('div');bar.id='undobar';bar.innerHTML='<button id="ubtn" title="Undo (⌘Z)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="rbtn" title="Redo (⇧⌘Z)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><i class="dv"></i><button id="foldbtn" class="lbl" title="Close every open post" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg><span>Close all</span></button><button id="topbtn" title="Back to the top"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="m6 11 6-6 6 6"/></svg></button><span id="umsg" hidden></span>';document.body.appendChild(bar);{const sb=document.getElementById('sendbar');if(sb)bar.appendChild(sb)}
+ const bar=document.createElement('div');bar.id='undobar';bar.innerHTML='<button id="ubtn" title="Undo (⌥Z or ⌘Z)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="rbtn" title="Redo (⌥Y or ⌘Y)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><i class="dv"></i><button id="foldbtn" class="lbl" title="Close every open post" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg><span>Close all</span></button><button id="topbtn" title="Back to the top"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="m6 11 6-6 6 6"/></svg></button><span id="umsg" hidden></span>';document.body.appendChild(bar);{const sb=document.getElementById('sendbar');if(sb)bar.appendChild(sb)}
  const upd=()=>{document.getElementById('ubtn').disabled=!UN.length;document.getElementById('rbtn').disabled=!RE.length};
  const say=(t,withUndo)=>{const m=document.getElementById('umsg');m.innerHTML=esc(t)+(withUndo?' <a data-undo>Undo</a>':'');m.hidden=false;clearTimeout(tt);tt=setTimeout(()=>m.hidden=true,6000)};
  const _dirty=dirty;dirty=function(k){if(!BUSY&&SNAP){if(!PEND){PEND={before:SNAP,keys:new Set(),n:ST.events.length};queueMicrotask(commit)}PEND.keys.add(k)}_dirty(k)};
@@ -936,22 +936,22 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
    Tool row: ⌥1 Close all · ⌥2 Top · ⌥3 Jump to · ⌥4 Find.
    The current post (ringed while a key is held; it is the one nearest the top of the screen until ⌥↑ / ⌥↓ picks another):
    ⌥↵ open or close · ⌥F Focus · ⌥L Later · ⌥S Ready to schedule · ⌥R Reorder slides. ===== */
-(()=>{const K={ubtn:'⌘Z',rbtn:'⌘Y',foldbtn:'⌥1',topbtn:'⌥2',jumpbtn:'⌥3',findbtn:'⌥4'};Object.entries(K).forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.dataset.kbd=k});
+(()=>{const K={ubtn:'⌥Z',rbtn:'⌥Y',foldbtn:'⌥1',topbtn:'⌥2',jumpbtn:'⌥3',findbtn:'⌥4',sendbtn:'⌥C'};Object.entries(K).forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.dataset.kbd=k});
  let CUR=null,curAt=0;
  const posts=()=>[...document.querySelectorAll('#app .plist details.post')].filter(d=>d.offsetParent!==null);
  const auto=()=>{const ps=posts();const inv=ps.filter(d=>{const r=d.getBoundingClientRect();return r.bottom>70&&r.top<innerHeight-80});return inv.find(d=>d.open)||inv[0]||ps[0]||null};
  const cur=()=>{const d=CUR&&Date.now()-curAt<60000&&document.getElementById(CUR);if(d&&d.offsetParent!==null){const r=d.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)return d}CUR=null;return auto()};
  const setCur=d=>{CUR=d?d.id:null;curAt=Date.now()};
  const clear=()=>{document.querySelectorAll('[data-kbd2]').forEach(b=>{b.removeAttribute('data-kbd');b.removeAttribute('data-kbd2')});document.querySelectorAll('.kcur').forEach(d=>d.classList.remove('kcur'))};
- const show=on=>{clear();if(on){const d=cur();if(d){d.classList.add('kcur');const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};tag(d.querySelector('summary .chev'),'⌥↵');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
+ const show=on=>{clear();if(on){const d=cur();if(d){d.classList.add('kcur');const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};tag(d.querySelector('summary .chev'),'⌥O');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
  const typing=t=>t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable);
  const again=()=>setTimeout(()=>show(true),80);
  document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'){show(true);return}
-  if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn'}[e.code];
-  if(m){e.preventDefault();const b=document.getElementById(m);if(b&&!b.disabled)b.click();return}
+  if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn',KeyY:'rbtn',KeyZ:e.shiftKey?'rbtn':'ubtn',KeyC:'sendbtn'}[e.code];
+  if(m){e.preventDefault();const b=document.getElementById(m);if(b&&!b.disabled&&b.offsetParent!==null)b.click();return}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const ps=posts(),d=cur(),i=ps.indexOf(d),n=ps[Math.max(0,Math.min(ps.length-1,i+(e.code==='ArrowDown'?1:-1)))];if(n){setCur(n);n.scrollIntoView({block:'nearest',behavior:'smooth'});again()}return}
   const d=cur();if(!d)return;const k=d.id;
-  if(e.code==='Enter'){e.preventDefault();setCur(d);if(d.open){d.open=false}else goPost(k,true);again();return}
+  if(e.code==='Enter'||e.code==='KeyO'){e.preventDefault();setCur(d);if(d.open){d.open=false}else goPost(k,true);again();return}
   const st={KeyF:'[data-status="focus"]',KeyL:'[data-status="later"]',KeyS:'.seg3 [data-schedule]',KeyR:'.chip.reo'}[e.code];
   if(st){e.preventDefault();setCur(d);if(!d.open&&e.code!=='KeyR'){/* status works on a closed post too */const p=D.posts.find(q=>q.key===k);if(!p)return;if(e.code==='KeyS'){setP(k,s=>{s.schedule=true;s.scheduleAt=new Date().toISOString();s.stage='ready'});ev(k,'schedule',{on:true},'READY: schedule it in Metricool')}else{const v=e.code==='KeyF'?'focus':'later';let was=false;setP(k,s=>{was=!!s.schedule;s.schedule=false;s.scheduleAt=null;s.stage=v});if(was)ev(k,'schedule',{on:false},'Un-ticked ready to schedule');ev(k,'stage',{v},v==='focus'?'⭐ Focus on this':'Later')}render();renderFeed()}else{const b=d.querySelector(st);if(b)b.click()}again()}});
  document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Alt')show(false)});addEventListener('blur',()=>show(false));
