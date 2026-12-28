@@ -443,7 +443,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='ed67c60987';
+const APPV='2f10dd995e';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -609,7 +609,7 @@ function movTile(p,s,ck){if(p.r45)return '';const ready=p.moving&&p.moving[2]===
  return `<button class="cov movc ${s.moving?'on':''}" data-moving="${p.key}">${pic}<span>${lab}</span></button>`}
 /* Reorder (7 Dec 2026): GRID = posts currently shown as the small reorder grid (this visit only). */
 const GRID=new Set();
-function initPostSort(){if(!window.Sortable)return;document.querySelectorAll('#app .plist').forEach(el=>{if(el._ps)return;el._ps=Sortable.create(el,{draggable:'details.post',handle:'summary',filter:'details.post[open]',preventOnFilter:false,animation:150,delay:220,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:8,ghostClass:'sec-ghost',onEnd:()=>{const all=[...document.querySelectorAll('#app .plist details.post')].map(d=>d.id);ST.feed={...(ST.feed||{}),order:all.map(k=>'post:'+k)};dirty('feed');setTimeout(renderFeed,0);ev('posts','postorder',{order:all},'Reordered your posts: '+[...el.querySelectorAll('details.post')].map(d=>{const p=D.posts.find(q=>q.key===d.id);return p?p.title:d.id}).join(' → '))}})})}
+function initPostSort(){if(!window.Sortable)return;document.querySelectorAll('#app .plist').forEach(el=>{if(el._ps)return;el._ps=Sortable.create(el,{draggable:'details.post',handle:'summary',filter:'details.post[open]',preventOnFilter:false,animation:150,delay:220,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:8,ghostClass:'sec-ghost',onEnd:()=>{const all=[...document.querySelectorAll('#app .plist details.post')].map(d=>d.id);ST.feed={...(ST.feed||{}),order:all.map(k=>'post:'+k)};dirty('feed');setTimeout(()=>{render();renderFeed()},0);/* 28 Dec: redraw the list too, so the numbers follow the new order */ev('posts','postorder',{order:all},'Reordered your posts: '+[...el.querySelectorAll('details.post')].map(d=>{const p=D.posts.find(q=>q.key===d.id);return p?p.title:d.id}).join(' → '))}})})}
 function initSort(){if(!window.Sortable)return;document.querySelectorAll('#app details.post[open] .strip').forEach(el=>{if(el._s)return;const k=el.closest('.post').id;const before=[...el.querySelectorAll('figure.mv')].map(f=>f.dataset.key).join('|');
  el._s=Sortable.create(el,{draggable:'figure.mv',filter:'.drop',preventOnFilter:false,animation:180,delay:el.classList.contains('grid')?120:180,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,ghostClass:'ghost',chosenClass:'chosen',swapThreshold:0.65,
   scroll:true,forceAutoScrollFallback:true,scrollSensitivity:90,scrollSpeed:16,bubbleScroll:true,
