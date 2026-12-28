@@ -454,6 +454,9 @@ body.keys #undobar button:disabled{opacity:1}body.keys #undobar button:disabled>
 body.keys #ubtn[data-kbd]::after{transform:translateX(-78%)}body.keys #rbtn[data-kbd]::after{transform:translateX(-22%)}
 .ft .pinico{width:17px!important;height:17px!important;top:8px!important;right:8px!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.35))!important}
 #pan-sched .srow .t b{font-weight:600}
+/* 28 Dec: the current post for shortcuts, ringed only while ⌘ or ⌥ is held */
+body.keys details.post.kcur{outline:2px solid rgba(128,128,128,.55);outline-offset:2px;border-radius:16px}
+body.keys .chev[data-kbd]::after{left:0;transform:none}
 </style>
 </head>
 <body>
@@ -491,7 +494,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='7194769efa';
+const APPV='b0be14fd61';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -906,17 +909,29 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))){e.preventDefault();if(pop.dataset.kind!=='find')find()}else if(e.key==='Escape'&&!pop.hidden)close()});
 })();
 
-/* ===== 28 Dec (Eli): keyboard shortcuts for the tool row, shown as little hints while ⌘ or ⌥ is held.
-   ⌘Z undo · ⌘Y redo (handled above). The rest use ⌥ (Option), because browsers keep ⌘1, ⌘2, ⌘3 for switching tabs and a page cannot take them over:
-   ⌥1 Close all · ⌥2 Top · ⌥3 Jump to · ⌥4 Find · ⌥R Reorder slides on the open post nearest the top of the screen. ===== */
+/* ===== 28 Dec (Eli): keyboard shortcuts, shown as little hints while ⌘ or ⌥ is held.
+   ⌘Z undo · ⌘Y redo (handled above). Everything else uses ⌥ (Option), because browsers keep ⌘1, ⌘2, ⌘3 for switching tabs and a page cannot take them over.
+   Tool row: ⌥1 Close all · ⌥2 Top · ⌥3 Jump to · ⌥4 Find.
+   The current post (ringed while a key is held; it is the one nearest the top of the screen until ⌥↑ / ⌥↓ picks another):
+   ⌥↵ open or close · ⌥F Focus · ⌥L Later · ⌥S Ready to schedule · ⌥R Reorder slides. ===== */
 (()=>{const K={ubtn:'⌘Z',rbtn:'⌘Y',foldbtn:'⌥1',topbtn:'⌥2',jumpbtn:'⌥3',findbtn:'⌥4'};Object.entries(K).forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.dataset.kbd=k});
- const reoBtn=()=>{const ds=[...document.querySelectorAll('#app details.post[open]')].filter(d=>{const r=d.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60});const d=ds[0];return d&&d.querySelector('.chip.reo')};
- const show=on=>{document.querySelectorAll('.chip.reo[data-kbd]').forEach(b=>b.removeAttribute('data-kbd'));if(on){const b=reoBtn();if(b)b.dataset.kbd='⌥R'}document.body.classList.toggle('keys',on)};
+ let CUR=null,curAt=0;
+ const posts=()=>[...document.querySelectorAll('#app .plist details.post')].filter(d=>d.offsetParent!==null);
+ const auto=()=>{const ps=posts();const inv=ps.filter(d=>{const r=d.getBoundingClientRect();return r.bottom>70&&r.top<innerHeight-80});return inv.find(d=>d.open)||inv[0]||ps[0]||null};
+ const cur=()=>{const d=CUR&&Date.now()-curAt<60000&&document.getElementById(CUR);if(d&&d.offsetParent!==null){const r=d.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)return d}CUR=null;return auto()};
+ const setCur=d=>{CUR=d?d.id:null;curAt=Date.now()};
+ const clear=()=>{document.querySelectorAll('[data-kbd2]').forEach(b=>{b.removeAttribute('data-kbd');b.removeAttribute('data-kbd2')});document.querySelectorAll('.kcur').forEach(d=>d.classList.remove('kcur'))};
+ const show=on=>{clear();if(on){const d=cur();if(d){d.classList.add('kcur');const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};tag(d.querySelector('summary .chev'),'⌥↵');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
  const typing=t=>t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable);
+ const again=()=>setTimeout(()=>show(true),80);
  document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'){show(true);return}
   if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn'}[e.code];
   if(m){e.preventDefault();const b=document.getElementById(m);if(b&&!b.disabled)b.click();return}
-  if(e.code==='KeyR'){e.preventDefault();const b=reoBtn();if(b){b.click();setTimeout(()=>show(true),60)}}});
+  if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const ps=posts(),d=cur(),i=ps.indexOf(d),n=ps[Math.max(0,Math.min(ps.length-1,i+(e.code==='ArrowDown'?1:-1)))];if(n){setCur(n);n.scrollIntoView({block:'nearest',behavior:'smooth'});again()}return}
+  const d=cur();if(!d)return;const k=d.id;
+  if(e.code==='Enter'){e.preventDefault();setCur(d);if(d.open){d.open=false}else goPost(k,true);again();return}
+  const st={KeyF:'[data-status="focus"]',KeyL:'[data-status="later"]',KeyS:'.seg3 [data-schedule]',KeyR:'.chip.reo'}[e.code];
+  if(st){e.preventDefault();setCur(d);if(!d.open&&e.code!=='KeyR'){/* status works on a closed post too */const p=D.posts.find(q=>q.key===k);if(!p)return;if(e.code==='KeyS'){setP(k,s=>{s.schedule=true;s.scheduleAt=new Date().toISOString();s.stage='ready'});ev(k,'schedule',{on:true},'READY: schedule it in Metricool')}else{const v=e.code==='KeyF'?'focus':'later';let was=false;setP(k,s=>{was=!!s.schedule;s.schedule=false;s.scheduleAt=null;s.stage=v});if(was)ev(k,'schedule',{on:false},'Un-ticked ready to schedule');ev(k,'stage',{v},v==='focus'?'⭐ Focus on this':'Later')}render();renderFeed()}else{const b=d.querySelector(st);if(b)b.click()}again()}});
  document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Alt')show(false)});addEventListener('blur',()=>show(false));
 })();
 </script>
