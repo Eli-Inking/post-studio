@@ -406,6 +406,17 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 #dockpop button{border:0;background:none;color:inherit;text-align:left;font-size:14px;padding:8px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:14px}#dockpop button:hover,#dockpop button.first{background:rgba(128,128,128,.14)}#dockpop button i{font-style:normal;opacity:.5;font-size:12px;white-space:nowrap}
 #dockpop input{border:0;outline:0;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:14px;padding:9px 11px;border-radius:9px;margin-bottom:4px}#findres{display:flex;flex-direction:column;gap:2px}#dockpop p{margin:0;padding:8px 10px;font-size:13px;opacity:.6}
 .ctl .icn[data-mv]{font-size:15px;margin-left:-4px}
+/* 28 Dec: Cover photos of you, in the same quiet style as the rest */
+#heroes .hgrid.h2{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:22px 18px!important;align-items:start}
+#heroes .hero.h2{position:relative;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;cursor:grab}
+#heroes .hero.h2 img{width:100%!important;height:auto!important;border-radius:12px;display:block}
+#heroes .hero.h2>span{display:block;font-size:13px;line-height:1.35;opacity:.6;margin:8px 2px 0;font-weight:400}
+#heroes .hero.h2 .newdot{position:absolute;left:10px;top:10px;width:9px;height:9px;border-radius:50%;background:#3478f6;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:2}
+#heroes .hero.h2 .htop{position:absolute;right:44px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer;z-index:2}
+#heroes .hero.h2 .lnote{margin:4px 2px 0}#heroes .hero.h2 .lnote summary{font-size:12px;opacity:.55;cursor:pointer}#heroes .hero.h2 .lnote textarea{width:100%;box-sizing:border-box;margin-top:6px;min-height:60px}
+@media (hover:hover){#heroes .hero.h2 .fx,#heroes .hero.h2 .htop,#heroes .hero.h2 .lnote:not([open]){opacity:0;transition:opacity .15s}#heroes .hero.h2:hover .fx,#heroes .hero.h2:hover .htop,#heroes .hero.h2:hover .lnote{opacity:1}}
+#heroes h3{display:none}#heroes details.fold{margin-top:22px}#heroes details.fold>summary{font-size:13px;opacity:.6}
+#pan-covers details.tip{display:none!important}
 </style>
 </head>
 <body>
@@ -420,7 +431,7 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 <details class="card" id="sec-ready" data-sec open><summary><span class="chev"></span><h2>Ready to schedule <i id="n-ready"></i></h2></summary><div class="pbody"><div class="plist" id="list-ready"></div></div></details>
 <details class="card" id="sec-rest" data-sec><summary><span class="chev"></span><h2>Later <i id="n-rest"></i></h2></summary><div class="pbody"><div class="plist" id="list-rest"></div></div></details>
 <section id="pan-posts" hidden><span id="sum-posts"></span><div id="posts"></div></section>
-<details class="card" id="pan-covers" data-sec open><summary><span class="chev"></span><h2>Cover photos of you</h2><span class="hint" id="sum-covers" style="margin-left:auto"></span></summary><div class="pbody"><details class="tip"><summary>How this works</summary><p class="hint">New photos of you land under <b>Your call</b>: <b>Has legs</b> to work on it, <b>Not for me</b> to put it away. In <b>Working on it</b>, write what to change. Nothing is deleted.</p></details><div id="heroes"></div></div></details>
+<details class="card" id="pan-covers" data-sec open><summary><span class="chev"></span><h2>Cover photos of you <i id="sum-covers"></i></h2></summary><div class="pbody"><details class="tip"><summary>How this works</summary><p class="hint">New photos of you land under <b>Your call</b>: <b>Has legs</b> to work on it, <b>Not for me</b> to put it away. In <b>Working on it</b>, write what to change. Nothing is deleted.</p></details><div id="heroes"></div></div></details>
 <details class="card" id="pan-posted" data-sec><summary><span class="chev"></span><h2>Posted</h2><span class="hint" id="sum-posted" style="margin-left:auto"></span></summary><div class="pbody"><div id="posted"></div></div></details>
 <p class="hint" id="foot"></p>
 </div>
@@ -443,7 +454,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='2f10dd995e';
+const APPV='50d7606861';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -668,20 +679,26 @@ function renderHeader(){$('#foot').textContent=`Built ${D.built.replace('T',' ')
 /* ============ heroes ============ */
 function heroState(x){const v=(ST.heroes||{})[x[2]];const o=v&&typeof v==='object'?v:{};if(o.yes)return o.status==='ready'?'ready':'work';if(o.status==='parked')return 'parked';return x[3]==='new'?'decide':'parked'}
 function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];return v&&typeof v==='object'?v:{}};
- const used=x=>{const u=((D.heroUsed||{})[x[2]]||[]).filter(o=>{if(!o.opt||o.status!=='draft')return true;const ck=(ST.posts[o.key]||{}).cover;return !!ck&&(o.names||[]).some(n=>n.replace('00-cover-','').startsWith(ck))});return u.length?u:null}; /* 27 Dec: a photo that is only offered as an option on a draft is not 'used' yet */const ub=x=>{const u=used(x);return u?`<b class="usedb">Used in: ${esc(u.map(o=>o.title+(o.status==='posted'?' (posted)':'')).join(', '))}</b>`:''};
- const older=x=>{const vs=x[4]||[];return vs.length?`<details class="fold"><summary style="font-size:12px">Earlier versions (${vs.length})</summary><div class="vgrid">${vs.map(o=>`<figure>${IMG(o[0],'data-rescue="1"')}<figcaption>${esc(o[1])}</figcaption></figure>`).join('')}</div></details>`:''};
- const btn=(x,v,t,c)=>`<button class="chip ${c||''}" data-herostatus="${x[2]}" data-v="${v}">${t}</button>`;
- const work=x=>{const v=get(x);return `<div class="hero picked"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<textarea data-heronote="${x[2]}" placeholder="What to change next">${esc(v.note||'')}</textarea><div class="chips">${btn(x,'ready','✓ Ready to use')}${btn(x,'park','Put away')}</div>${doneHtml(v.done)}${older(x)}</div>`};
- const decide=x=>`<div class="hero decide"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,'work','Has legs','yes')}${btn(x,'park','Not for me')}</div>${older(x)}</div>`;
- const small=(x,label,v)=>`<div class="hero"><button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips">${btn(x,v,label)}</div>${doneHtml(get(x).done)}${older(x)}</div>`;
- const hs=(D.heroes||[]).filter(x=>!flagged('hero:'+x[2]));const by=k=>hs.filter(x=>!used(x)&&heroState(x)===k);const U=hs.filter(used);const N=by('decide'),W=by('work'),R=by('ready'),Pk=by('parked');const grid=(a,f)=>`<div class="hgrid">${a.map(f).join('')}</div>`;
+ /* 28 Dec (Eli): rebuilt to match the rest of the page. One grid of covers at twice the size, no green cards, no history on show
+    (done notes and earlier versions stay in the data, just not drawn), ✕ and "Leave a note" on hover, a small dot on covers added in the last week,
+    and his own order (drag, or the ⤒ arrow), kept in state.misc.heroOrder. */
+ const used=x=>{const u=((D.heroUsed||{})[x[2]]||[]).filter(o=>{if(!o.opt||o.status!=='draft')return true;const ck=(ST.posts[o.key]||{}).cover;return !!ck&&(o.names||[]).some(n=>n.replace('00-cover-','').startsWith(ck))});return u.length?u:null};
+ const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+ const fresh=x=>{const m=/new (\d{1,2}) ([A-Za-z]{3})/i.exec(x[1]||'');if(!m||!(m[2].toLowerCase() in MON))return false;const now=new Date();let d=new Date(now.getFullYear(),MON[m[2].toLowerCase()],+m[1]);if(d-now>864e5*30)d.setFullYear(d.getFullYear()-1);return now-d<864e5*8&&now-d>-864e5};
+ const label=x=>(x[1]||'').replace(/^New \d{1,2} [A-Za-z]{3}:\s*/i,'').replace(/\s*·\s*new \d{1,2} [A-Za-z]{3}\s*$/i,'');
+ const hs=(D.heroes||[]).filter(x=>!flagged('hero:'+x[2])&&!used(x));const live=hs.filter(x=>heroState(x)!=='parked'),Pk=hs.filter(x=>heroState(x)==='parked');
+ const ord=Array.isArray((ST.misc||{}).heroOrder)?ST.misc.heroOrder:[];const pos=x=>{const k=ord.indexOf(x[2]);return k<0?(fresh(x)?-1:1e6):k};
+ const L=live.map((x,n)=>[x,n]).sort((p,q)=>pos(p[0])-pos(q[0])||p[1]-q[1]).map(p=>p[0]);
+ const card=x=>{const v=get(x);return `<div class="hero h2" data-hid="${esc(x[2])}">${fresh(x)?'<i class="newdot" title="Added in the last week"></i>':''}<button type="button" class="fx" data-flagx="hero:${x[2]}" data-ctx="covers" title="Hide this cover">✕</button><button type="button" class="htop" data-herotop="${esc(x[2])}" title="Move to the top">⤒</button>${IMG(x[0],'data-rescue="1"')}<span>${esc(label(x))}</span><details class="lnote"${v.note?' open':''}><summary>Leave a note</summary><textarea data-heronote="${x[2]}" placeholder="What to change">${esc(v.note||'')}</textarea></details></div>`};
+ const btn=(x,v,t)=>`<button class="chip" data-herostatus="${x[2]}" data-v="${v}">${t}</button>`;
  const pool=(D.eliPool||[]).filter(x=>!(s.pool||{})[x[2]]&&!flagged(x[2]));
- $('#heroes').innerHTML=(N.length?`<h3>Your call (${N.length})</h3>${grid(N,decide)}`:'')+(W.length?`<h3>Working on it (${W.length})</h3>${grid(W,work)}`:'')
-  +(R.length?`<details class="fold"><summary>Ready to use (${R.length})</summary>${grid(R,x=>small(x,'Back to working on it','work'))}</details>`:'')
-  +(Pk.length?`<details class="fold"><summary>Put away (${Pk.length}): bring one back any time</summary>${grid(Pk,x=>small(x,'Bring back','work'))}</details>`:'')
-  /* 27 Dec (Eli): covers already used on a post are hidden altogether */
-  +(pool.length?`<details class="fold"><summary>Photos of you graded ★/Good that aren't covers yet (${pool.length})</summary><p class="hint">Tap <b>Make a cover</b> on any and I'll draft title ideas on it.</p><div class="hgrid">${pool.map(x=>`<div class="hero"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="covers" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span>${ub(x)}<div class="chips"><button class="chip yes" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
- const nD=N.length,nW=W.length;$('#sum-covers').textContent=[nD?`${nD} for your call`:'',nW?`${nW} in progress`:'',R.length?`${R.length} ready`:''].filter(Boolean).join(' · ')||'all decided';hydrate()}
+ $('#heroes').innerHTML=`<div class="hgrid h2" id="herogrid">${L.map(card).join('')}</div>`
+  +(Pk.length?`<details class="fold"><summary>Put away (${Pk.length})</summary><div class="hgrid">${Pk.map(x=>`<div class="hero">${IMG(x[0],'data-rescue="1"')}<span>${esc(label(x))}</span><div class="chips">${btn(x,'work','Bring back')}</div></div>`).join('')}</div></details>`:'')
+  +(pool.length?`<details class="fold"><summary>Other photos of you that aren't covers yet (${pool.length})</summary><div class="hgrid">${pool.map(x=>`<div class="hero"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="covers" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span><div class="chips"><button class="chip" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
+ $('#sum-covers').textContent=L.length?`${L.length}`:'';hydrate();
+ const g=document.getElementById('herogrid');const saveOrd=(msg)=>{const o=[...g.querySelectorAll('.hero')].map(h=>h.dataset.hid);ST.misc={...(ST.misc||{}),heroOrder:o};dirty('misc');ev('covers','heroorder',{order:o},msg)};
+ if(g&&window.Sortable)Sortable.create(g,{draggable:'.hero',filter:'textarea,button,summary',preventOnFilter:false,animation:150,delay:220,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:8,ghostClass:'sec-ghost',onEnd:()=>saveOrd('Reordered your cover photos')});
+ if(g&&!g._t){g._t=1;g.addEventListener('click',e=>{const b=e.target.closest('[data-herotop]');if(!b)return;e.preventDefault();e.stopPropagation();const h=b.closest('.hero');g.prepend(h);saveOrd('Moved a cover photo to the top');renderHeroes()})}}
 /* ============ send to Claude ============ */
 function summary(evs){const by={};evs.forEach(e=>{(by[e.post||'general']=by[e.post||'general']||[]).push(e)});const title=k=>{const p=D.posts.find(x=>x.key===k);return p?p.title:k};
  return Object.entries(by).map(([k,es])=>`• ${title(k)}: ${es.map(e=>e.text).filter(Boolean).join('; ')}`).join('\n')}
@@ -801,7 +818,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
   if(typing&&last&&last.typing&&last.keys.join()===keys.join()&&Date.now()-lastAt<2500){/* one undo step per burst of typing */}else UN.push({before:p.before,keys,typing});if(UN.length>60)UN.shift();
   lastAt=Date.now();RE=[];SNAP=now;upd();
   const e=ST.events[ST.events.length-1];if(e&&ST.events.length>p.n&&(e.kind==='stage'||e.kind==='schedule')){const pp=D.posts.find(q=>q.key===e.post);const t=pp?pp.title:'Post';const s=ST.posts[e.post]||{};say(s.schedule?`“${t}” moved to Ready to schedule`:s.stage==='focus'?`“${t}” moved to Focusing on`:`“${t}” moved to Later, further down the page`,true)}}
- function put(e,to,from,word){const b=JSON.parse(e.before);BUSY=true;e.keys.forEach(k=>{if(k.startsWith('post:')){const key=k.slice(5);if(b.posts&&b.posts[key])ST.posts[key]=b.posts[key];else delete ST.posts[key]}else ST[k]=b[k];_dirty(k)});ev('page',word,{keys:e.keys},word==='undo'?'Undid the last change':'Redid the change');BUSY=false;SNAP=snap();upd();render();renderFeed();say(word==='undo'?'Undone':'Redone')}
+ function put(e,to,from,word){const b=JSON.parse(e.before);BUSY=true;e.keys.forEach(k=>{if(k.startsWith('post:')){const key=k.slice(5);if(b.posts&&b.posts[key])ST.posts[key]=b.posts[key];else delete ST.posts[key]}else ST[k]=b[k];_dirty(k)});ev('page',word,{keys:e.keys},word==='undo'?'Undid the last change':'Redid the change');BUSY=false;SNAP=snap();upd();render();renderFeed();try{renderHeroes()}catch(e){}say(word==='undo'?'Undone':'Redone')}
  function undo(){if(PEND)commit();const e=UN.pop();if(!e)return;RE.push({before:snap(),keys:e.keys});put(e,RE,UN,'undo')}
  function redo(){if(PEND)commit();const e=RE.pop();if(!e)return;UN.push({before:snap(),keys:e.keys});put(e,UN,RE,'redo')}
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.closest('[data-undo]')||(b&&b.id==='ubtn'))undo();else if(b&&b.id==='rbtn')redo();else if(b&&b.id==='topbtn')scrollTo({top:0,behavior:'smooth'});else if(b&&b.id==='foldbtn'){/* 28 Dec: first press closes the posts, a second press closes the sections too */if(!document.querySelector('#app details.post[open]')){document.querySelectorAll('#app details[data-sec][open]').forEach(d=>{if(d.id!=='pan-feed')d.open=false});scrollTo({top:0,behavior:'smooth'});setTimeout(foldUpd,50);return}document.querySelectorAll('#app details.post[open]').forEach(d=>d.open=false);[...OPEN].forEach(k=>{if(k.startsWith('post:'))OPEN.delete(k)});saveOpen();scrollTo({top:0,behavior:'smooth'});foldUpd()}});
