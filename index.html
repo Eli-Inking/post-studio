@@ -400,6 +400,7 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 #undobar #sendbar,#undobar .sendbar{position:static!important;inset:auto!important;margin:0 0 0 4px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;width:auto!important;transform:none!important}
 #undobar #sendbtn{width:auto;height:30px;padding:0 12px;border-radius:10px;background:var(--ink)!important;color:var(--bg)!important;font-size:13px;font-weight:600;box-shadow:none!important}
 #undobar #sendbtn .n{font-size:11px;opacity:.7;background:none!important;color:inherit!important;padding:0!important;min-width:0!important}
+#undobar #sendbtn{background:rgba(128,128,128,.14)!important;color:inherit!important;font-weight:500}#undobar #sendbtn:hover{background:rgba(128,128,128,.24)!important}
 </style>
 </head>
 <body>
@@ -437,7 +438,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='c0f74539a4';
+const APPV='572d3c71c3';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
