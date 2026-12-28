@@ -522,7 +522,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='d209b09b5c';
+const APPV='5639ab5c7b';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -627,7 +627,7 @@ function fitPhone(){const wide=window.matchMedia&&matchMedia('(min-width:1180px)
  const ph=z.querySelector('.phone');if(ph){ph.style.width=dev[0]+'px';ph.style.height=dev[1]+'px'}
  const pf=document.getElementById('pan-feed');const tp=PAD;if(pf){const st=pf.style;st.top=wide?tp+'px':'';st.transform='';st.position='';if(!wide){st.left='';st.right=''}else if(solo){st.left='50%';st.right='auto';st.transform=big?`translateX(${-dev[0]*s/2}px)`:'translateX(-50%)'}else if(SIDE==='left'){st.left=tp+'px';st.right='auto'}else{st.left='';st.right=tp+'px'}}
  document.documentElement.style.setProperty('--phr',tp+'px');const ap=document.getElementById('app');if(ap){ap.style.setProperty('--phw',dev[0]*s+'px');ap.style.setProperty('--phr',tp+'px')}z.style.setProperty('--z',s);z.style.width=dev[0]*s+'px';z.style.height=dev[1]*s+'px';document.documentElement.style.setProperty('--phw',dev[0]*s+'px');
- if(pf&&big){/* XL: the phone runs from 8px below the top of the window to 8px above the bottom */const off=z.getBoundingClientRect().top-pf.getBoundingClientRect().top;pf.style.top=(8-off)+'px'}}
+ if(pf&&big){/* XL: the phone runs from 8px below the top of the window to 8px above the bottom */pf.style.top='0px';const zt=z.getBoundingClientRect().top;pf.style.top=(8-zt)+'px';const zt2=z.getBoundingClientRect().top;if(Math.abs(zt2-8)>1)pf.style.top=(8-zt+(8-zt2))+'px'}}
 addEventListener('resize',()=>fitPhone());
 function togglePin(pid){let cur=[...((window._pins||{}).pins||[])];const on=cur.includes(pid);if(on)cur=cur.filter(x=>x!==pid);else{cur.unshift(pid);cur=cur.slice(0,3)}ST.feed={...(ST.feed||{}),pins:cur};dirty('feed');ev('feed','pin',{pid,on:!on},(on?'Unpinned on the mock-up: ':'Pinned on the mock-up: ')+pid);render();renderFeed()}
 function tileMenu(k,x,y,pid,ttl){let m=document.getElementById('tmenu');if(!m){m=document.createElement('div');m.id='tmenu';document.body.appendChild(m)}const p=D.posts.find(q=>q.key===k);const isPin=pid&&((window._pins||{}).pins||[]).includes(pid);const sN=k?(()=>{const s=P(k);return s.schedule?'ready':(s.stage==='focus'?'focus':'later')})():null;const mv=(v,t)=>sN&&sN!==v?`<button data-tm="st" data-v="${v}" data-k="${esc(k)}">${t}</button>`:'';
