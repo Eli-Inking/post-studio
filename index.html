@@ -497,6 +497,26 @@ body.ps-large #feed .pview.psize{flex-direction:column!important;align-items:fle
 body.ps-large:not(.lay-phone):not(.side-left) #feed .phz{grid-column:2}
 body.ps-large:not(.lay-phone):not(.side-left) #feed .pview{grid-column:1}
 body.ps-large:not(.lay-phone) #feed{column-gap:18px}
+/* 28 Dec: phone layout */
+#mobbar{display:none}
+body.mob.rdy #mobbar{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;align-items:center;gap:4px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 20px rgba(0,0,0,.18),0 0 0 1px rgba(128,128,128,.22);white-space:nowrap}
+#mobbar button{border:0;background:none;color:inherit;height:38px;min-width:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;padding:0 8px}
+#mobbar .seg3 button{height:34px;padding:0 14px;opacity:.7}#mobbar .seg3 button.on{opacity:1;background:var(--bg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+body.mob #undobar,body.mob #dockpop{display:none!important}
+body.mob #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+body.mob.mv-list #pan-feed{display:none!important}
+body.mob.mv-feed #app>details[data-sec]:not(#pan-feed),body.mob.mv-feed #app>header.top,body.mob.mv-feed #foot{display:none!important}
+body.mob.mv-feed #app{padding-left:0!important;padding-right:0!important;padding-top:0!important;max-width:none!important}
+body.mob.mv-feed #pan-feed{position:static!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important;width:auto!important}
+body.mob.mv-feed #pan-feed>summary,body.mob.mv-feed #feednote{display:none!important}
+body.mob.mv-feed #pan-feed .pbody{padding:0!important;margin:0!important}
+body.mob.mv-feed #feed{display:flex;flex-direction:column}
+body.mob.mv-feed #feed .phz{width:100%!important;height:auto!important;position:static}
+body.mob.mv-feed #feed .phone{position:static!important;transform:none!important;width:100%!important;height:auto!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;aspect-ratio:auto!important;overflow:visible!important}
+body.mob.mv-feed #feed .ph-status,body.mob.mv-feed #feed .ph-island,body.mob.mv-feed #feed .ph-homebar,body.mob.mv-feed #feed .ph-nav{display:none!important}
+body.mob.mv-feed #phs{overflow:visible!important;height:auto!important;max-height:none!important;position:static!important;flex:none!important}
+body.mob.mv-feed #feed .pview{order:-1;margin:0;padding:8px 10px 6px;background:var(--bg);position:sticky;top:0;z-index:6}
+body.mob.mv-feed #feed .pview.psize{position:static;padding:0 10px 8px;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -534,7 +554,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='0996747d69';
+const APPV='5f2f20646e';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -633,7 +653,10 @@ let SIDE=(()=>{try{return localStorage.getItem('ps.side')}catch(e){return null}}
 let PDARK=(()=>{try{return localStorage.getItem('ps.pdark')==='1'}catch(e){return false}})();
 let PSIZE=(()=>{try{return localStorage.getItem('ps.psize')}catch(e){return null}})();if(!['std','fit','large'].includes(PSIZE))PSIZE='fit';
 function setLay(v){LAY=v;try{localStorage.setItem('ps.lay',v)}catch(e){}renderFeed();fitPhone();document.querySelectorAll('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===LAY))}
+let MV=(()=>{try{return localStorage.getItem('ps.mview')}catch(e){return null}})()==='list'?'list':'feed';
+function setMV(v){MV=v;try{localStorage.setItem('ps.mview',v)}catch(e){}fitPhone();document.querySelectorAll('[data-mv2]').forEach(b=>b.classList.toggle('on',b.dataset.mv2===MV));scrollTo(0,0)}
 function fitPhone(){const wide=window.matchMedia&&matchMedia('(min-width:1180px)').matches;const B=document.body;B.classList.toggle('lay-list',wide&&LAY==='list');B.classList.toggle('lay-phone',wide&&LAY==='phone');B.classList.toggle('side-left',wide&&LAY==='both'&&SIDE==='left');B.classList.toggle('lay-wide',!!wide);
+ {const mob=!!(window.matchMedia&&matchMedia('(max-width:760px)').matches);B.classList.toggle('mob',mob);B.classList.toggle('mv-feed',mob&&MV==='feed');B.classList.toggle('mv-list',mob&&MV==='list');if(mob){const z0=document.querySelector('#feed .phz');if(z0){z0.style.width='';z0.style.height='';z0.style.setProperty('--z',1);const p0=z0.querySelector('.phone');if(p0){p0.style.width='';p0.style.height=''}}const f0=document.getElementById('pan-feed');if(f0){f0.style.top='';f0.style.left='';f0.style.right='';f0.style.transform='';if(MV==='feed')f0.open=true}return}}
  const z=document.querySelector('#feed .phz');if(!z)return;const PAD=28;const solo=wide&&LAY==='phone';const fit=Math.min((innerHeight-2*PAD-112)/968,1);
  const big=wide&&LAY!=='list'&&PSIZE==='large';B.classList.toggle('ps-large',!!big);const dev=wide&&PSIZE==='std'?[405,864]:[452,968];const side=big&&!solo?150:0; /* 28 Dec: the three sizes work beside the list too; XL keeps its controls in a column on the inner side */B.classList.toggle('ps-std',dev[0]===405);
  const s=wide?(big?(innerHeight-16)/968:fit):Math.min(1,(z.parentElement.clientWidth||452)/452);
@@ -646,7 +669,7 @@ function togglePin(pid){let cur=[...((window._pins||{}).pins||[])];const on=cur.
 function tileMenu(k,x,y,pid,ttl){let m=document.getElementById('tmenu');if(!m){m=document.createElement('div');m.id='tmenu';document.body.appendChild(m)}const p=D.posts.find(q=>q.key===k);const isPin=pid&&((window._pins||{}).pins||[]).includes(pid);const sN=k?(()=>{const s=P(k);return s.schedule?'ready':(s.stage==='focus'?'focus':'later')})():null;const mv=(v,t)=>sN&&sN!==v?`<button data-tm="st" data-v="${v}" data-k="${esc(k)}">${t}</button>`:'';
  m.innerHTML=(k?`<button data-tm="view" data-k="${esc(k)}">View</button><button data-tm="go" data-k="${esc(k)}">Open in the list</button><hr>${mv('focus','Move to Focus')}${mv('later','Move to Later')}${mv('ready','Move to Ready')}<hr>`:`<button data-tm="fview">View</button>`)+(pid?`<button data-tm="pin" data-pid="${esc(pid)}">${isPin?'Unpin':'Make pinned post'}</button>`:'');m.hidden=false;const w=230,h=k?250:110;m.style.left=Math.max(8,Math.min(x-w+20,innerWidth-w-8))+'px';m.style.top=Math.max(8,Math.min(y+8,innerHeight-h-8))+'px'}
 document.addEventListener('click',e=>{const m=document.getElementById('tmenu');if(!m||m.hidden)return;const b=e.target.closest('[data-tm]');if(b){const k=b.dataset.k;m.hidden=true;if(b.dataset.tm==='st'){const v=b.dataset.v;if(v==='ready'){setP(k,s=>{s.schedule=true;s.scheduleAt=new Date().toISOString();s.stage='ready'});ev(k,'schedule',{on:true},'READY: schedule it in Metricool')}else{let was=false;setP(k,s=>{was=!!s.schedule;s.schedule=false;s.scheduleAt=null;s.stage=v});if(was)ev(k,'schedule',{on:false},'Un-ticked ready to schedule');ev(k,'stage',{v},v==='focus'?'⭐ Focus on this':'Later')}render();renderFeed()}else if(b.dataset.tm==='pin')togglePin(b.dataset.pid);else if(b.dataset.tm==='fview'){window._fview=true;if(window._fop)window._fop.click()}else if(b.dataset.tm==='go')goPost(k,true);else{lb={post:k,i:0};show()}e.stopPropagation();return}if(!e.target.closest('[data-fopen]'))m.hidden=true},true);addEventListener('scroll',()=>{const m=document.getElementById('tmenu');if(m)m.hidden=true},true);
-function goPost(k,smooth){if(LAY==='phone'&&document.body.classList.contains('lay-wide'))setLay('both');const d=document.getElementById(k);if(!d)return;const sec=d.closest('details[data-sec]');if(sec)sec.open=true;if(!d.open){OPEN.add('post:'+k);d.open=true;d.dispatchEvent(new Event('toggle'))}setTimeout(()=>d.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'}),40)}
+function goPost(k,smooth){if(document.body.classList.contains('mob')&&MV!=='list')setMV('list');if(LAY==='phone'&&document.body.classList.contains('lay-wide'))setLay('both');const d=document.getElementById(k);if(!d)return;const sec=d.closest('details[data-sec]');if(sec)sec.open=true;if(!d.open){OPEN.add('post:'+k);d.open=true;d.dispatchEvent(new Event('toggle'))}setTimeout(()=>d.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'}),40)}
 function renderFeed(){const el=$('#feed');if(!el)return;if(window.matchMedia&&matchMedia('(min-width:1180px)').matches){const pf=$('#pan-feed');if(pf)pf.open=true}const FI=feedItems();const ident=x=>x.kind==='posted'?'posted:'+(x.id||x.key||x.title):x.kind+':'+x.key;const defPins=FI.posted.filter(x=>x.pinned).map(ident);const pins=(Array.isArray((ST.feed||{}).pins)?ST.feed.pins:defPins).slice(0,3);const allT=[...FI.plan,...FI.sch,...FI.posted];const pinned=pins.map(id=>allT.find(x=>ident(x)===id)).filter(Boolean);const PS=new Set(pinned.map(ident));const plan=FI.plan.filter(x=>!PS.has(ident(x))),sch=FI.sch.filter(x=>!PS.has(ident(x))),posted=FI.posted.filter(x=>!PS.has(ident(x)));window._pins={pins,ident};const PIN='<svg class="pinico" viewBox="0 0 24 24"><path fill="#fff" d="M15.5 2.500 21.500 8.500 19.400 9.300 15.900 12.800 16.300 17.300 14.600 19 10.600 15 5 20.600H3.400V19L9 13.400 5 9.400 6.700 7.700 11.200 8.100 14.700 4.600Z"/></svg>';const lab=(ST.feed||{}).marks===true;document.body.classList.toggle('marks',lab);const fb=$('#flab');if(fb)fb.textContent=lab?'Hide labels (see it clean)':'Show labels';
  const ps=document.getElementById('phs');const top=window._phTop!=null?window._phTop:(ps?ps.scrollTop:0);window._phTop=top; /* 28 Dec: two redraws in one go used to read 0 and jump to the top */
  const tile=x=>{const pic=x.sp?`<div class="fimg" data-sp="${esc(x.sp[0])}" data-spcol="${x.sp[1]}" data-sprow="${x.sp[2]}" data-spcols="${x.sp[3]}" data-sprows="${x.sp[4]}" data-fopen="${esc(x.kind+':'+(x.key||x.title))}"></div>`:IMG(x.src,`data-fopen="${esc(x.kind+':'+(x.key||x.title))}"`);
@@ -1025,6 +1048,17 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
 
 /* 28 Dec (Eli saw Safari's "reloaded because it was using significant memory"): after each data refresh, let go of decrypted pictures the new data no longer uses */
 (()=>{let t=0;const gc=()=>{try{const used=JSON.stringify(D);Object.keys(URLS).forEach(p=>{if(!used.includes(p)){try{URL.revokeObjectURL(URLS[p])}catch(e){}delete URLS[p];delete PENDING[p]}})}catch(e){}};const _ra=renderAll;renderAll=function(){_ra.apply(this,arguments);clearTimeout(t);t=setTimeout(gc,5000)}})();
+
+/* ===== 28 Dec: phone bar (List · Feed, undo, redo, Jump to) ===== */
+(()=>{const sv=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+ const bar=document.createElement('div');bar.id='mobbar';bar.innerHTML=`<div class="seg3"><button data-mv2="list">List</button><button data-mv2="feed">Feed</button></div><button data-mb="undo" title="Undo">${sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')}</button><button data-mb="redo" title="Redo">${sv('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>')}</button><button data-mb="jump" class="lbl">${sv('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>')}<span>Jump to</span></button>`;document.body.appendChild(bar);
+ bar.querySelectorAll('[data-mv2]').forEach(b=>b.classList.toggle('on',b.dataset.mv2===MV));
+ document.addEventListener('click',e=>{const v=e.target.closest('[data-mv2]');if(v){setMV(v.dataset.mv2);return}
+  const b=e.target.closest('[data-mb]');if(b){const w=b.dataset.mb;if(w==='undo'||w==='redo'){const r=document.getElementById(w==='undo'?'ubtn':'rbtn');if(r&&!r.disabled)r.click();else toast(w==='undo'?'Nothing to undo':'Nothing to redo')}
+   else{const secs=[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&d.querySelector('.plist details.post, #heroes .hero, .srow'));sheet(`<h3>Jump to</h3><button class="opt" data-mjump="feed">Your feed</button>`+secs.map(d=>{const h=d.querySelector('h2'),n=h.querySelector('i');return `<button class="opt" data-mjump="${d.id}">${esc((h.childNodes[0].textContent||'').trim())}${n&&n.textContent?`<small>${esc(n.textContent)}</small>`:''}</button>`}).join('')+`<button class="chip" data-close="1" style="align-self:center">Cancel</button>`)}return}
+  const j=e.target.closest('[data-mjump]');if(j){document.getElementById('sheet').hidden=true;const id=j.dataset.mjump;if(id==='feed'){setMV('feed');return}setMV('list');const d=document.getElementById(id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)}}});
+ addEventListener('resize',()=>fitPhone());fitPhone();
+})();
 </script>
 </body>
 </html>
