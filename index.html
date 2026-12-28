@@ -391,6 +391,15 @@ body.marks .pnum,.pnum{display:inline!important;background:none!important;color:
 #undobar button{border:0;background:none;color:inherit;width:30px;height:28px;border-radius:9px;font-size:17px;line-height:1;cursor:pointer}#undobar button:hover:not(:disabled){background:rgba(128,128,128,.16)}#undobar button:disabled{opacity:.28;cursor:default}
 #umsg{font-size:13px;padding:0 10px 0 6px;white-space:nowrap}#umsg[hidden]{display:none}#umsg a{font-weight:600;text-decoration:underline;cursor:pointer;margin-left:6px}
 #gate~#undobar{display:none}
+/* 28 Dec: one tidy tool row bottom-left (undo, redo, close all, top, and Send when there's something to send); nothing shows until the page has drawn */
+body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
+#undobar{gap:1px;padding:4px;border-radius:14px}
+#undobar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:32px;height:30px;font-size:13px;font-weight:500}
+#undobar button.lbl{width:auto;padding:0 10px 0 8px}
+#undobar .dv{width:1px;height:18px;background:rgba(128,128,128,.3);margin:0 4px}
+#undobar #sendbar,#undobar .sendbar{position:static!important;inset:auto!important;margin:0 0 0 4px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;width:auto!important;transform:none!important}
+#undobar #sendbtn{width:auto;height:30px;padding:0 12px;border-radius:10px;background:var(--ink)!important;color:var(--bg)!important;font-size:13px;font-weight:600;box-shadow:none!important}
+#undobar #sendbtn .n{font-size:11px;opacity:.7;background:none!important;color:inherit!important;padding:0!important;min-width:0!important}
 </style>
 </head>
 <body>
@@ -428,7 +437,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='a5c582f8fe';
+const APPV='c0f74539a4';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -777,7 +786,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
    Cmd+Z undoes, Cmd+Shift+Z or Cmd+Y redoes (left alone while typing in a box, so normal text undo still works). ===== */
 (()=>{const PARTS=['posts','feed','misc','heroes'];let SNAP=null,PEND=null,BUSY=false,UN=[],RE=[],lastAt=0,tt=null;
  const snap=()=>{const o={};PARTS.forEach(k=>o[k]=ST[k]);return JSON.stringify(o)};
- const bar=document.createElement('div');bar.id='undobar';bar.innerHTML='<button id="ubtn" title="Undo (⌘Z)" disabled>↶</button><button id="rbtn" title="Redo (⇧⌘Z)" disabled>↷</button><span id="umsg" hidden></span>';document.body.appendChild(bar);
+ const bar=document.createElement('div');bar.id='undobar';bar.innerHTML='<button id="ubtn" title="Undo (⌘Z)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="rbtn" title="Redo (⇧⌘Z)" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><i class="dv"></i><button id="foldbtn" class="lbl" title="Close every open post" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg><span>Close all</span></button><button id="topbtn" title="Back to the top"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="m6 11 6-6 6 6"/></svg></button><span id="umsg" hidden></span>';document.body.appendChild(bar);{const sb=document.getElementById('sendbar');if(sb)bar.appendChild(sb)}
  const upd=()=>{document.getElementById('ubtn').disabled=!UN.length;document.getElementById('rbtn').disabled=!RE.length};
  const say=(t,withUndo)=>{const m=document.getElementById('umsg');m.innerHTML=esc(t)+(withUndo?' <a data-undo>Undo</a>':'');m.hidden=false;clearTimeout(tt);tt=setTimeout(()=>m.hidden=true,6000)};
  const _dirty=dirty;dirty=function(k){if(!BUSY&&SNAP){if(!PEND){PEND={before:SNAP,keys:new Set(),n:ST.events.length};queueMicrotask(commit)}PEND.keys.add(k)}_dirty(k)};
@@ -789,11 +798,16 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  function put(e,to,from,word){const b=JSON.parse(e.before);BUSY=true;e.keys.forEach(k=>{if(k.startsWith('post:')){const key=k.slice(5);if(b.posts&&b.posts[key])ST.posts[key]=b.posts[key];else delete ST.posts[key]}else ST[k]=b[k];_dirty(k)});ev('page',word,{keys:e.keys},word==='undo'?'Undid the last change':'Redid the change');BUSY=false;SNAP=snap();upd();render();renderFeed();say(word==='undo'?'Undone':'Redone')}
  function undo(){if(PEND)commit();const e=UN.pop();if(!e)return;RE.push({before:snap(),keys:e.keys});put(e,RE,UN,'undo')}
  function redo(){if(PEND)commit();const e=RE.pop();if(!e)return;UN.push({before:snap(),keys:e.keys});put(e,UN,RE,'redo')}
- bar.addEventListener('click',e=>{if(e.target.id==='ubtn'||e.target.closest('[data-undo]'))undo();else if(e.target.id==='rbtn')redo()});
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.closest('[data-undo]')||(b&&b.id==='ubtn'))undo();else if(b&&b.id==='rbtn')redo();else if(b&&b.id==='topbtn')scrollTo({top:0,behavior:'smooth'});else if(b&&b.id==='foldbtn'){document.querySelectorAll('#app details.post[open]').forEach(d=>d.open=false);[...OPEN].forEach(k=>{if(k.startsWith('post:'))OPEN.delete(k)});saveOpen();scrollTo({top:0,behavior:'smooth'});foldUpd()}});
+ const foldUpd=()=>{const f=document.getElementById('foldbtn');if(f)f.disabled=!document.querySelector('#app details.post[open]')};document.addEventListener('toggle',()=>setTimeout(foldUpd,0),true);const _render=render;render=function(){_render.apply(this,arguments);document.body.classList.add('rdy');foldUpd()};
  document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey))return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;e.preventDefault();(k==='y'||e.shiftKey)?redo():undo()});
  const _save=save;save=async function(){await _save();if(!PEND&&!BUSY&&ST)SNAP=snap()};
  setInterval(()=>{if(!SNAP&&!PEND&&typeof ST==='object'&&ST&&ST.posts&&typeof D==='object'&&D)SNAP=snap()},400);
 })();
+
+/* ===== 28 Dec (Eli): opens the way he left it. Sections' open/closed state is applied straight away (before anything shows), Focusing on always starts open,
+   and nothing is drawn until the first render, so empty sections never flash up and vanish. ===== */
+(()=>{try{const so=JSON.parse(localStorage.getItem('ps.secopen')||'{}');document.querySelectorAll('#app details[data-sec]').forEach(d=>{if(d.id in so&&d.id!=='pan-feed')d.open=!!so[d.id]})}catch(e){}const f=document.getElementById('sec-focus');if(f)f.open=true;setTimeout(()=>document.body.classList.add('rdy'),6000)})();
 </script>
 </body>
 </html>
