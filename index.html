@@ -417,6 +417,8 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 @media (hover:hover){#heroes .hero.h2 .fx,#heroes .hero.h2 .htop,#heroes .hero.h2 .lnote:not([open]){opacity:0;transition:opacity .15s}#heroes .hero.h2:hover .fx,#heroes .hero.h2:hover .htop,#heroes .hero.h2:hover .lnote{opacity:1}}
 #heroes h3{display:none}#heroes details.fold{margin-top:22px}#heroes details.fold>summary{font-size:13px;opacity:.6}
 #pan-covers details.tip{display:none!important}
+/* 28 Dec: 'Put away' sits last and is deliberately quiet */
+#heroes details.fold.covert{margin-top:14px}#heroes details.fold.covert>summary{font-size:12px;opacity:.35;list-style:none}#heroes details.fold.covert>summary::-webkit-details-marker{display:none}#heroes details.fold.covert>summary:hover{opacity:.7}
 </style>
 </head>
 <body>
@@ -454,7 +456,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='50d7606861';
+const APPV='6375fc6f65';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -693,8 +695,8 @@ function renderHeroes(){const s=ST.heroes||{};const get=x=>{const v=s[x[2]];retu
  const btn=(x,v,t)=>`<button class="chip" data-herostatus="${x[2]}" data-v="${v}">${t}</button>`;
  const pool=(D.eliPool||[]).filter(x=>!(s.pool||{})[x[2]]&&!flagged(x[2]));
  $('#heroes').innerHTML=`<div class="hgrid h2" id="herogrid">${L.map(card).join('')}</div>`
-  +(Pk.length?`<details class="fold"><summary>Put away (${Pk.length})</summary><div class="hgrid">${Pk.map(x=>`<div class="hero">${IMG(x[0],'data-rescue="1"')}<span>${esc(label(x))}</span><div class="chips">${btn(x,'work','Bring back')}</div></div>`).join('')}</div></details>`:'')
-  +(pool.length?`<details class="fold"><summary>Other photos of you that aren't covers yet (${pool.length})</summary><div class="hgrid">${pool.map(x=>`<div class="hero"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="covers" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span><div class="chips"><button class="chip" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'');
+  +(pool.length?`<details class="fold"><summary>Other photos of you that aren't covers yet (${pool.length})</summary><div class="hgrid">${pool.map(x=>`<div class="hero"><button type="button" class="fx" data-flagx="${esc(x[2])}" data-ctx="covers" title="Hide this photo">✕</button>${IMG(x[0],'data-rescue="1" data-big="'+esc(big(x[0]))+'"')}<span>${esc(x[1])}</span><div class="chips"><button class="chip" data-pool="${esc(x[2])}">Make a cover</button></div></div>`).join('')}</div></details>`:'')
+  +(Pk.length?`<details class="fold covert"><summary>Put away (${Pk.length})</summary><div class="hgrid">${Pk.map(x=>`<div class="hero">${IMG(x[0],'data-rescue="1"')}<span>${esc(label(x))}</span><div class="chips">${btn(x,'work','Bring back')}</div></div>`).join('')}</div></details>`:'');
  $('#sum-covers').textContent=L.length?`${L.length}`:'';hydrate();
  const g=document.getElementById('herogrid');const saveOrd=(msg)=>{const o=[...g.querySelectorAll('.hero')].map(h=>h.dataset.hid);ST.misc={...(ST.misc||{}),heroOrder:o};dirty('misc');ev('covers','heroorder',{order:o},msg)};
  if(g&&window.Sortable)Sortable.create(g,{draggable:'.hero',filter:'textarea,button,summary',preventOnFilter:false,animation:150,delay:220,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:8,ghostClass:'sec-ghost',onEnd:()=>saveOrd('Reordered your cover photos')});
