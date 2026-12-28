@@ -431,6 +431,9 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 .ctl .chip.reo{margin-left:auto;font-size:13px}
 details.post>summary .rowmv{margin-left:auto;display:inline-flex;gap:6px;padding-left:10px}details.post>summary .rowmv .icn{font-size:15px}
 @media (hover:hover){details.post>summary .rowmv{opacity:0;transition:opacity .15s}details.post>summary:hover .rowmv{opacity:1}}
+/* 28 Dec (Eli): Reorder slides sits straight after the status switch; move-post arrows sit just after the post's title */
+.ctl .chip.reo{margin-left:0!important}
+details.post>summary .rowmv{margin-left:12px!important;padding-left:0!important;vertical-align:middle;gap:4px}details.post>summary .rowmv .icn{width:28px;height:28px;font-weight:400}
 </style>
 </head>
 <body>
@@ -468,7 +471,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='b70c4799f4';
+const APPV='c800232486';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -657,7 +660,7 @@ function card(p){const s=P(p.key);const ck=covKey(p,s);
  const h=list(p,s)[0];const thumb=h.poster||h.src;const nPick=Object.values(s.picks||{}).filter(Boolean).length;const nSl=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id])).length;
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
  const pend=pending().filter(e=>e.post===p.key).length;const badges=[nPick?`${nPick} ticked`:'',(s.note||'').trim()?'note':'',pend?`<span class="badge amb">${pend} not sent yet</span>`:''].filter(Boolean).map(t=>t.startsWith('<')?t:`<span class="badge">${t}</span>`).join('');
- return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}</b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span></span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}<span class="rowmv"><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top of its section">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom of its section">⤓</button></span></summary><div class="pbody">
+ return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}<span class="rowmv"><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top of its section">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom of its section">⤓</button></span></b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span></span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
  <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="chip reo ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'Done reordering':'Reorder slides'}</button></div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
  <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
