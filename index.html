@@ -476,6 +476,7 @@ body.lay-phone #undobar{left:24px}
 .meta .dupn{color:#9a6b00;margin-left:8px}@media (prefers-color-scheme:dark){.meta .dupn{color:#e0b040}}
 #sendbar,.sendbar{display:none!important}
 #tmenu hr{border:0;border-top:1px solid rgba(128,128,128,.22);margin:4px 6px}
+body.keys h2[data-kbd]::after{left:100%;bottom:auto;top:50%;transform:translate(34px,-50%)}
 </style>
 </head>
 <body>
@@ -513,7 +514,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='39a73a575c';
+const APPV='42e9226e90';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -982,6 +983,11 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.pf.style.transform=`translateX(${dx}px)`;drag.pf.style.transition='none';drag.moved=Math.abs(dx)>12});
  document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d.pf.style.transition='';d.pf.style.transform='';if(d.moved){const r=d.pf.getBoundingClientRect();const cx=e.clientX;SIDE=cx<innerWidth/2?'left':'right';try{localStorage.setItem('ps.side',SIDE)}catch(x){}fitPhone()}});
  fitPhone();
+})();
+
+/* ===== 28 Dec (Eli): section shortcuts, hinted beside each title while ⌥ or ⌘ is held: ⌥8 Focusing on · ⌥9 Later · ⌥0 Cover photos of you (open or close, and scroll to it) ===== */
+(()=>{const S={Digit8:['sec-focus','⌥8'],Digit9:['sec-rest','⌥9'],Digit0:['pan-covers','⌥0']};Object.values(S).forEach(([id,k])=>{const h=document.querySelector('#'+id+'>summary h2');if(h)h.dataset.kbd=k});
+ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const s=S[e.code];if(!s)return;e.preventDefault();const d=document.getElementById(s[0]);if(!d||getComputedStyle(d).display==='none')return;const r=d.getBoundingClientRect();const inView=r.top>=0&&r.top<innerHeight*0.6;if(d.open&&inView){d.open=false}else{d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30)}});
 })();
 </script>
 </body>
