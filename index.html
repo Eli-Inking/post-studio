@@ -469,7 +469,6 @@ body.side-left #undobar{left:calc(var(--phw) + var(--phr) + 48px)}
 body.lay-phone #undobar{left:24px}
 #feed .ph-status{cursor:grab}body.lay-phone #feed .ph-status{cursor:default}
 .pview.psize{margin-top:8px}
-#pan-feed{transition:transform .18s ease}
 </style>
 </head>
 <body>
@@ -507,7 +506,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='6c81773006';
+const APPV='99bce0b86d';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
