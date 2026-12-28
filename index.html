@@ -517,6 +517,7 @@ body.mob.mv-feed #feed .ph-status,body.mob.mv-feed #feed .ph-island,body.mob.mv-
 body.mob.mv-feed #phs{overflow:visible!important;height:auto!important;max-height:none!important;position:static!important;flex:none!important}
 body.mob.mv-feed #feed .pview{order:-1;margin:0;padding:8px 10px 6px;background:var(--bg);position:sticky;top:0;z-index:6}
 body.mob.mv-feed #feed .pview.psize{position:static;padding:0 10px 8px;justify-content:space-between}
+body.mob.mv-feed #feed .ph-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.mob.mv-feed #feed .ph-top{padding-top:6px}
 </style>
 </head>
 <body>
@@ -554,7 +555,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='95637d0922';
+const APPV='bcd3036aa7';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -1055,7 +1056,7 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
  bar.querySelectorAll('[data-mv2]').forEach(b=>b.classList.toggle('on',b.dataset.mv2===MV));
  document.addEventListener('click',e=>{const v=e.target.closest('[data-mv2]');if(v){setMV(v.dataset.mv2);return}
   const b=e.target.closest('[data-mb]');if(b){const w=b.dataset.mb;if(w==='undo'||w==='redo'){const r=document.getElementById(w==='undo'?'ubtn':'rbtn');if(r&&!r.disabled)r.click();else toast(w==='undo'?'Nothing to undo':'Nothing to redo')}
-   else{const secs=[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&d.querySelector('.plist details.post, #heroes .hero, .srow'));sheet(`<h3>Jump to</h3><button class="opt" data-mjump="feed">Your feed</button>`+secs.map(d=>{const h=d.querySelector('h2'),n=h.querySelector('i');return `<button class="opt" data-mjump="${d.id}">${esc((h.childNodes[0].textContent||'').trim())}${n&&n.textContent?`<small>${esc(n.textContent)}</small>`:''}</button>`}).join('')+`<button class="chip" data-close="1" style="align-self:center">Cancel</button>`)}return}
+   else{const secs=[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&!['pan-posted','pan-cal'].includes(d.id)&&d.querySelector('.plist details.post, #heroes .hero, .srow'));sheet(`<h3>Jump to</h3><button class="opt" data-mjump="feed">Your feed</button>`+secs.map(d=>{const h=d.querySelector('h2'),n=h.querySelector('i');return `<button class="opt" data-mjump="${d.id}">${esc((h.childNodes[0].textContent||'').trim())}${n&&n.textContent?`<small>${esc(n.textContent)}</small>`:''}</button>`}).join('')+`<button class="chip" data-close="1" style="align-self:center">Cancel</button>`)}return}
   const j=e.target.closest('[data-mjump]');if(j){document.getElementById('sheet').hidden=true;const id=j.dataset.mjump;if(id==='feed'){setMV('feed');return}setMV('list');const d=document.getElementById(id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)}}});
  addEventListener('resize',()=>fitPhone());fitPhone();
 })();
