@@ -401,6 +401,11 @@ body:not(.rdy) #app details[data-sec],body:not(.rdy) #undobar{visibility:hidden}
 #undobar #sendbtn{width:auto;height:30px;padding:0 12px;border-radius:10px;background:var(--ink)!important;color:var(--bg)!important;font-size:13px;font-weight:600;box-shadow:none!important}
 #undobar #sendbtn .n{font-size:11px;opacity:.7;background:none!important;color:inherit!important;padding:0!important;min-width:0!important}
 #undobar #sendbtn{background:rgba(128,128,128,.14)!important;color:inherit!important;font-weight:500}#undobar #sendbtn:hover{background:rgba(128,128,128,.24)!important}
+/* 28 Dec: Jump to / Find pop-up above the tool row; move to top / bottom icons */
+#dockpop{position:fixed;z-index:45;min-width:250px;max-width:380px;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.2),0 0 0 1px rgba(128,128,128,.22);padding:6px;display:flex;flex-direction:column;gap:2px}#dockpop[hidden]{display:none}
+#dockpop button{border:0;background:none;color:inherit;text-align:left;font-size:14px;padding:8px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:14px}#dockpop button:hover,#dockpop button.first{background:rgba(128,128,128,.14)}#dockpop button i{font-style:normal;opacity:.5;font-size:12px;white-space:nowrap}
+#dockpop input{border:0;outline:0;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:14px;padding:9px 11px;border-radius:9px;margin-bottom:4px}#findres{display:flex;flex-direction:column;gap:2px}#dockpop p{margin:0;padding:8px 10px;font-size:13px;opacity:.6}
+.ctl .icn[data-mv]{font-size:15px;margin-left:-4px}
 </style>
 </head>
 <body>
@@ -438,7 +443,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='572d3c71c3';
+const APPV='e9c3a5fa06';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -620,7 +625,7 @@ function card(p){const s=P(p.key);const ck=p.covers[s.cover]?s.cover:first(p.cov
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
  const pend=pending().filter(e=>e.post===p.key).length;const badges=[nPick?`${nPick} ticked`:'',(s.note||'').trim()?'note':'',pend?`<span class="badge amb">${pend} not sent yet</span>`:''].filter(Boolean).map(t=>t.startsWith('<')?t:`<span class="badge">${t}</span>`).join('');
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}</b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span></span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
- <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="icn ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}" title="${GRID.has(p.key)?'Done reordering':'Reorder slides'}">⇄</button><button type="button" class="chip feedtog ${onFeed(p)?'on':''}" data-feedtog="${p.key}">${onFeed(p)?'On your feed':'Show on feed'}</button></div>
+ <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="icn ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}" title="${GRID.has(p.key)?'Done reordering':'Reorder slides'}">⇄</button><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom">⤓</button><button type="button" class="chip feedtog ${onFeed(p)?'on':''}" data-feedtog="${p.key}">${onFeed(p)?'On your feed':'Show on feed'}</button></div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
  <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
  ${receipt(p)}
@@ -809,6 +814,30 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
 /* ===== 28 Dec (Eli): opens the way he left it. Sections' open/closed state is applied straight away (before anything shows), Focusing on always starts open,
    and nothing is drawn until the first render, so empty sections never flash up and vanish. ===== */
 (()=>{try{const so=JSON.parse(localStorage.getItem('ps.secopen')||'{}');document.querySelectorAll('#app details[data-sec]').forEach(d=>{if(d.id in so&&d.id!=='pan-feed')d.open=!!so[d.id]})}catch(e){}const f=document.getElementById('sec-focus');if(f)f.open=true;setTimeout(()=>document.body.classList.add('rdy'),6000)})();
+
+/* ===== 28 Dec (Eli said yes to all three): Jump to a section, Find a post, and Move to top / bottom on each post ===== */
+(()=>{const bar=document.getElementById('undobar');if(!bar)return;const sv=p=>`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+ const mk=(id,title,html,cls)=>{const b=document.createElement('button');b.id=id;b.title=title;b.innerHTML=html;if(cls)b.className=cls;bar.insertBefore(b,document.getElementById('umsg'));return b};
+ mk('jumpbtn','Jump to a section',sv('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>')+'<span>Jump to</span>','lbl');
+ mk('findbtn','Find a post (press /)',sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'));
+ const pop=document.createElement('div');pop.id='dockpop';pop.hidden=true;document.body.appendChild(pop);
+ const close=()=>{pop.hidden=true;pop.dataset.kind=''};
+ const place=()=>{const r=bar.getBoundingClientRect();pop.style.left=r.left+'px';pop.style.bottom=(innerHeight-r.top+8)+'px'};
+ const secs=()=>[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&getComputedStyle(d).display!=='none');
+ function jump(){if(pop.dataset.kind==='jump'){close();return}pop.dataset.kind='jump';pop.innerHTML=secs().map(d=>{const h=d.querySelector('h2');const n=h.querySelector('i');const t=(h.childNodes[0].textContent||'').trim();return `<button data-jsec="${d.id}">${esc(t)}${n&&n.textContent?` <i>${esc(n.textContent)}</i>`:''}</button>`}).join('');place();pop.hidden=false}
+ const results=q=>{q=q.trim().toLowerCase();const stg=k=>{const s=ST.posts[k]||{};return s.schedule?'Ready':s.stage==='focus'?'Focusing on':'Later'};const ps=D.posts.filter(p=>document.getElementById(p.key)&&(!q||(p.title||'').toLowerCase().includes(q)||(p.caption||'').toLowerCase().includes(q))).sort((x,y)=>{const a=(x.title||'').toLowerCase().includes(q)?0:1,b=(y.title||'').toLowerCase().includes(q)?0:1;return a-b}).slice(0,8);return ps.length?ps.map((p,i)=>`<button data-jpost="${esc(p.key)}" class="${i?'':'first'}">${esc(p.title)} <i>${stg(p.key)}</i></button>`).join(''):'<p>No post matches that.</p>'};
+ function find(){if(pop.dataset.kind==='find'){close();return}pop.dataset.kind='find';pop.innerHTML='<input id="findin" placeholder="Find a post…" autocomplete="off"><div id="findres"></div>';place();pop.hidden=false;const inp=document.getElementById('findin');document.getElementById('findres').innerHTML=results('');inp.focus();inp.addEventListener('input',()=>document.getElementById('findres').innerHTML=results(inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=pop.querySelector('[data-jpost]');if(f)f.click()}if(e.key==='Escape')close()})}
+ document.addEventListener('click',e=>{const b=e.target.closest('button');
+  if(b&&b.id==='jumpbtn'){jump();return}if(b&&b.id==='findbtn'){find();return}
+  if(b&&b.dataset.jsec){const d=document.getElementById(b.dataset.jsec);close();if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30)}return}
+  if(b&&b.dataset.jpost){const k=b.dataset.jpost;close();goPost(k,true);return}
+  if(b&&b.dataset.mv){const k=b.dataset.post,id='post:'+k,top=b.dataset.mv==='top';const dom=[...document.querySelectorAll('#app .plist details.post')].map(d=>'post:'+d.id);let o=[...(((ST.feed||{}).order)||[])];dom.forEach(x=>{if(!o.includes(x))o.push(x)});o=o.filter(x=>x!==id);
+   /* top / bottom of its own section: sit just before the first (or after the last) post of the same list */
+   const sib=[...b.closest('.plist').querySelectorAll('details.post')].map(d=>'post:'+d.id).filter(x=>x!==id);if(sib.length){const ref=top?sib[0]:sib[sib.length-1];const i=o.indexOf(ref);o.splice(top?i:i+1,0,id)}else o.push(id);
+   ST.feed={...(ST.feed||{}),order:o};dirty('feed');const p=D.posts.find(q=>q.key===k);ev(k,'order',{to:b.dataset.mv},`Moved “${p?p.title:k}” to the ${top?'top':'bottom'}`);render();renderFeed();goPost(k,true);return}
+  if(!pop.hidden&&!e.target.closest('#dockpop'))close()});
+ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))){e.preventDefault();if(pop.dataset.kind!=='find')find()}else if(e.key==='Escape'&&!pop.hidden)close()});
+})();
 </script>
 </body>
 </html>
