@@ -521,7 +521,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='856b3f0e8c';
+const APPV='3048233eaf';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -966,12 +966,13 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  const setCur=d=>{CUR=d?d.id:null};
  const clear=()=>{document.querySelectorAll('[data-kbd2]').forEach(b=>{b.removeAttribute('data-kbd');b.removeAttribute('data-kbd2')});document.querySelectorAll('.kcur').forEach(d=>d.classList.remove('kcur'))};
  const onScreen=()=>posts().filter(d=>{const r=d.querySelector('summary').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight-50}).slice(0,10);
- const show=on=>{clear();if(on){const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};const d=cur();/* 28 Dec (Eli): every row on screen gets its own key, ⌥⇧1 … ⌥⇧0, renumbered as he scrolls */onScreen().forEach((r,i)=>tag(r.querySelector('summary .chev'),(r===d?'⌥O · ':'')+'⇧'+((i+1)%10)));if(d){d.classList.add('kcur');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
+ const show=on=>{clear();if(on){const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};const d=cur();/* 28 Dec (Eli): every row on screen gets its own key, ⌥⇧1 … ⌥⇧0, renumbered as he scrolls */onScreen().forEach((r,i)=>tag(r.querySelector('summary .chev'),'⌥⌘'+((i+1)%10)+(r===d?' · ⌥O':'')));if(d){d.classList.add('kcur');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
  const typing=t=>t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable);
  const again=()=>setTimeout(()=>show(true),80);
- document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'){show(true);return}
+ document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'||(e.key==='Shift'&&!typing(e.target))){show(true);return}
+  if(e.altKey&&(e.metaKey||e.shiftKey)&&!e.ctrlKey&&!typing(e.target)&&/^Digit\d$/.test(e.code)){e.preventDefault();const n=+e.code.slice(5),r=onScreen()[n===0?9:n-1];if(r){if(r.open)r.open=false;else goPost(r.id,false)}again();return}
   if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;
-  if(e.shiftKey&&/^Digit\d$/.test(e.code)){e.preventDefault();const n=+e.code.slice(5),r=onScreen()[n===0?9:n-1];if(r){if(r.open)r.open=false;else goPost(r.id,false)}again();return}
+  if(false){e.preventDefault();const n=+e.code.slice(5),r=onScreen()[n===0?9:n-1];if(r){if(r.open)r.open=false;else goPost(r.id,false)}again();return}
   const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn',KeyY:'rbtn',KeyZ:e.shiftKey?'rbtn':'ubtn'}[e.code];
   if(m){e.preventDefault();const b=document.getElementById(m);if(b&&!b.disabled&&b.offsetParent!==null)b.click();return}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const ps=posts(),d=cur(),i=ps.indexOf(d),n=ps[Math.max(0,Math.min(ps.length-1,i+(e.code==='ArrowDown'?1:-1)))];if(n){setCur(n);NAV=true;n.scrollIntoView({block:'nearest',behavior:'smooth'});again()}return}
@@ -979,7 +980,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
   if(e.code==='Enter'||e.code==='KeyO'){e.preventDefault();setCur(d);if(d.open){d.open=false}else goPost(k,true);again();return}
   const st={KeyF:'[data-status="focus"]',KeyL:'[data-status="later"]',KeyS:'.seg3 [data-schedule]',KeyR:'.chip.reo'}[e.code];
   if(st){e.preventDefault();setCur(d);if(!d.open&&e.code!=='KeyR'){/* status works on a closed post too */const p=D.posts.find(q=>q.key===k);if(!p)return;if(e.code==='KeyS'){setP(k,s=>{s.schedule=true;s.scheduleAt=new Date().toISOString();s.stage='ready'});ev(k,'schedule',{on:true},'READY: schedule it in Metricool')}else{const v=e.code==='KeyF'?'focus':'later';let was=false;setP(k,s=>{was=!!s.schedule;s.schedule=false;s.scheduleAt=null;s.stage=v});if(was)ev(k,'schedule',{on:false},'Un-ticked ready to schedule');ev(k,'stage',{v},v==='focus'?'⭐ Focus on this':'Later')}render();renderFeed()}else{const b=d.querySelector(st);if(b)b.click()}again()}});
- document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Alt')show(false)});let sT=0;addEventListener('scroll',()=>{if(!document.body.classList.contains('keys'))return;clearTimeout(sT);sT=setTimeout(()=>show(true),60)},{passive:true});addEventListener('blur',()=>show(false));
+ document.addEventListener('keyup',e=>{if((e.key==='Meta'||e.key==='Alt'||e.key==='Shift')&&!e.altKey&&!e.metaKey&&!e.shiftKey)show(false)});let sT=0;addEventListener('scroll',()=>{if(!document.body.classList.contains('keys'))return;clearTimeout(sT);sT=setTimeout(()=>show(true),60)},{passive:true});addEventListener('blur',()=>show(false));
 })();
 
 /* ===== 28 Dec (Eli): layout switch in the tool row (List · Both · Phone), ⌥5 / ⌥6 / ⌥7, and drag the phone by its top edge to dock it left or right ===== */
@@ -987,7 +988,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
  const seg=document.createElement('span');seg.className='layseg';seg.innerHTML=`<i class="dv"></i><button data-lay="list" data-kbd="⌥5" title="List only">${sv('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h10M7 13h10"/>')}</button><button data-lay="both" data-kbd="⌥6" title="List and phone">${sv('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/>')}</button><button data-lay="phone" data-kbd="⌥7" title="Phone only">${sv('<rect x="7.5" y="3" width="9" height="18" rx="2.5"/>')}</button>`;
  bar.insertBefore(seg,document.getElementById('umsg'));seg.querySelectorAll('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===LAY));
  document.addEventListener('click',e=>{const b=e.target.closest('[data-lay]');if(b){setLay(b.dataset.lay);return}const z=e.target.closest('[data-psize]');if(z){PSIZE=z.dataset.psize;try{localStorage.setItem('ps.psize',PSIZE)}catch(x){}renderFeed();fitPhone()}});
- document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const v={Digit5:'list',Digit6:'both',Digit7:'phone'}[e.code];if(v){e.preventDefault();setLay(v)}});
+ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const v={Digit5:'list',Digit6:'both',Digit7:'phone'}[e.code];if(v){e.preventDefault();setLay(v)}});
  /* drag the phone by its status bar: let go in the other half of the screen and it docks there */
  let drag=null;document.addEventListener('pointerdown',e=>{if(LAY!=='both'||!document.body.classList.contains('lay-wide'))return;if(!e.target.closest('#feed .ph-status'))return;drag={x:e.clientX,pf:document.getElementById('pan-feed')};e.preventDefault()});
  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.pf.style.transform=`translateX(${dx}px)`;drag.pf.style.transition='none';drag.moved=Math.abs(dx)>12});
@@ -997,7 +998,7 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
 
 /* ===== 28 Dec (Eli): section shortcuts, hinted beside each title while ⌥ or ⌘ is held: ⌥8 Focusing on · ⌥9 Later · ⌥0 Cover photos of you (open or close, and scroll to it) ===== */
 (()=>{const S={Digit8:['sec-focus','⌥8'],Digit9:['sec-rest','⌥9'],Digit0:['pan-covers','⌥0']};Object.values(S).forEach(([id,k])=>{const h=document.querySelector('#'+id+'>summary h2');if(h)h.dataset.kbd=k});
- document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const s=S[e.code];if(!s)return;e.preventDefault();const d=document.getElementById(s[0]);if(!d||getComputedStyle(d).display==='none')return;const r=d.getBoundingClientRect();const inView=r.top>=0&&r.top<innerHeight*0.6;if(d.open&&inView){d.open=false}else{d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30)}});
+ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;const t=e.target;if(t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable))return;const s=S[e.code];if(!s)return;e.preventDefault();const d=document.getElementById(s[0]);if(!d||getComputedStyle(d).display==='none')return;const r=d.getBoundingClientRect();const inView=r.top>=0&&r.top<innerHeight*0.6;if(d.open&&inView){d.open=false}else{d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30)}});
 })();
 </script>
 </body>
