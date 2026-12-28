@@ -474,6 +474,7 @@ body.lay-phone #undobar{left:24px}
 .strip.grid figure .dupchip{bottom:4px;left:4px;right:4px;font-size:10px;padding:3px 5px}
 .strip figure.dupflash img,.strip figure.dupflash video{outline:3px solid rgb(255,196,60);outline-offset:-3px}
 .meta .dupn{color:#9a6b00;margin-left:8px}@media (prefers-color-scheme:dark){.meta .dupn{color:#e0b040}}
+#sendbar,.sendbar{display:none!important}
 </style>
 </head>
 <body>
@@ -511,7 +512,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='9521939b3a';
+const APPV='79ab9027f2';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -947,20 +948,20 @@ addEventListener('resize',()=>{if(lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show
    Tool row: ⌥1 Close all · ⌥2 Top · ⌥3 Jump to · ⌥4 Find.
    The current post (ringed while a key is held; it is the one nearest the top of the screen until ⌥↑ / ⌥↓ picks another):
    ⌥↵ open or close · ⌥F Focus · ⌥L Later · ⌥S Ready to schedule · ⌥R Reorder slides. ===== */
-(()=>{const K={ubtn:'⌥Z',rbtn:'⌥Y',foldbtn:'⌥1',topbtn:'⌥2',jumpbtn:'⌥3',findbtn:'⌥4',sendbtn:'⌥C'};Object.entries(K).forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.dataset.kbd=k});
- let CUR=null,curAt=0;
+(()=>{const K={ubtn:'⌥Z',rbtn:'⌥Y',foldbtn:'⌥1',topbtn:'⌥2',jumpbtn:'⌥3',findbtn:'⌥4'};Object.entries(K).forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.dataset.kbd=k});
+ let CUR=null,NAV=false,HOV=null;document.addEventListener('mousemove',e=>{const d=e.target.closest?e.target.closest('#app .plist details.post'):null;const id=d?d.id:null;NAV=false;if(id!==HOV){HOV=id;if(document.body.classList.contains('keys'))show(true)}},{passive:true});
  const posts=()=>[...document.querySelectorAll('#app .plist details.post')].filter(d=>d.offsetParent!==null);
  const auto=()=>{const ps=posts();const inv=ps.filter(d=>{const r=d.getBoundingClientRect();return r.bottom>70&&r.top<innerHeight-80});return inv.find(d=>d.open)||inv[0]||ps[0]||null};
- const cur=()=>{const d=CUR&&Date.now()-curAt<60000&&document.getElementById(CUR);if(d&&d.offsetParent!==null){const r=d.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)return d}CUR=null;return auto()};
- const setCur=d=>{CUR=d?d.id:null;curAt=Date.now()};
+ const cur=()=>{const vis=d=>{if(!d||d.offsetParent===null)return false;const r=d.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};if(NAV){const d=CUR&&document.getElementById(CUR);if(vis(d))return d}const h=HOV&&document.getElementById(HOV);if(vis(h))return h;return auto()};
+ const setCur=d=>{CUR=d?d.id:null};
  const clear=()=>{document.querySelectorAll('[data-kbd2]').forEach(b=>{b.removeAttribute('data-kbd');b.removeAttribute('data-kbd2')});document.querySelectorAll('.kcur').forEach(d=>d.classList.remove('kcur'))};
  const show=on=>{clear();if(on){const d=cur();if(d){d.classList.add('kcur');const tag=(el,k)=>{if(el){el.dataset.kbd=k;el.dataset.kbd2='1'}};tag(d.querySelector('summary .chev'),'⌥O');if(d.open){tag(d.querySelector('[data-status="focus"]'),'⌥F');tag(d.querySelector('[data-status="later"]'),'⌥L');tag(d.querySelector('.seg3 [data-schedule]'),'⌥S');tag(d.querySelector('.chip.reo'),'⌥R')}}}document.body.classList.toggle('keys',on)};
  const typing=t=>t&&(/TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable);
  const again=()=>setTimeout(()=>show(true),80);
  document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'){show(true);return}
-  if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn',KeyY:'rbtn',KeyZ:e.shiftKey?'rbtn':'ubtn',KeyC:'sendbtn'}[e.code];
+  if(!e.altKey||e.metaKey||e.ctrlKey||typing(e.target))return;const m={Digit1:'foldbtn',Digit2:'topbtn',Digit3:'jumpbtn',Digit4:'findbtn',KeyY:'rbtn',KeyZ:e.shiftKey?'rbtn':'ubtn'}[e.code];
   if(m){e.preventDefault();const b=document.getElementById(m);if(b&&!b.disabled&&b.offsetParent!==null)b.click();return}
-  if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const ps=posts(),d=cur(),i=ps.indexOf(d),n=ps[Math.max(0,Math.min(ps.length-1,i+(e.code==='ArrowDown'?1:-1)))];if(n){setCur(n);n.scrollIntoView({block:'nearest',behavior:'smooth'});again()}return}
+  if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const ps=posts(),d=cur(),i=ps.indexOf(d),n=ps[Math.max(0,Math.min(ps.length-1,i+(e.code==='ArrowDown'?1:-1)))];if(n){setCur(n);NAV=true;n.scrollIntoView({block:'nearest',behavior:'smooth'});again()}return}
   const d=cur();if(!d)return;const k=d.id;
   if(e.code==='Enter'||e.code==='KeyO'){e.preventDefault();setCur(d);if(d.open){d.open=false}else goPost(k,true);again();return}
   const st={KeyF:'[data-status="focus"]',KeyL:'[data-status="later"]',KeyS:'.seg3 [data-schedule]',KeyR:'.chip.reo'}[e.code];
