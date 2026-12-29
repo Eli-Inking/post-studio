@@ -596,7 +596,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='b7de5893f9';
+const APPV='fbac6a2820';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -610,8 +610,13 @@ async function mediaURL(path){if(!path||path.startsWith('http')||path.startsWith
  if(!PENDING[path])PENDING[path]=fetchDec(path).then(u=>{const url=URL.createObjectURL(new Blob([u],{type:sniff(u)}));URLS[path]=url;return url}).catch(()=>'');
  return PENDING[path]}
 const IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;IO.unobserve(el);const p=el.dataset.src;if(!p)return;
- mediaURL(p).then(u=>{if(!u)return;if(el.tagName==='VIDEO'){el.src=u;if(el.dataset.poster)mediaURL(el.dataset.poster).then(pu=>el.poster=pu);el.play().catch(()=>{})}else el.src=u})}),{rootMargin:'300px'});
-function hydrate(root){(root||document).querySelectorAll('[data-src]:not([data-h])').forEach(el=>{el.dataset.h='1';const p=el.dataset.src;if(p.startsWith('http')){el.src=p;if(el.tagName==='VIDEO')el.play().catch(()=>{})}else IO.observe(el)})}
+ if(el.tagName==='VIDEO'){loadVid(el);return}
+ mediaURL(p).then(u=>{if(!u)return;el.src=u})}),{rootMargin:'300px'});
+/* 29 Dec (Eli: a moving cover showed nothing): a video never leaves its slot empty. Its still picture is put in first, both as the poster and painted behind the video,
+   so the cover is visible even when the browser will not start or cannot draw the animation; then the animation is loaded and started on top. */
+function loadVid(el){if(el._lv)return;el._lv=1;const go=()=>mediaURL(el.dataset.src).then(u=>{if(!u)return;el.src=u;const pl=()=>el.play().catch(()=>{});pl();el.addEventListener('loadeddata',pl,{once:true})});
+ if(el.dataset.poster)mediaURL(el.dataset.poster).then(pu=>{if(pu){el.poster=pu;el.style.backgroundImage=`url("${pu}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center'}go()},go);else go()}
+function hydrate(root){(root||document).querySelectorAll('[data-src]:not([data-h])').forEach(el=>{el.dataset.h='1';const p=el.dataset.src;if(p.startsWith('http')){el.src=p;if(el.tagName==='VIDEO')el.play().catch(()=>{})}else if(el.tagName==='VIDEO')loadVid(el);else IO.observe(el)})}  /* videos load straight away (there are only a few), pictures as they scroll into view */
 const IMG=(src,attrs='',cls='')=>`<img loading="lazy" decoding="async" ${src&&src.startsWith('http')?`src="${esc(src)}"`:`data-src="${esc(src)}"`} alt="" ${cls?`class="${cls}"`:''} ${attrs}>`;
 const VID=(src,poster,attrs='')=>`<video ${src.startsWith('http')?`src="${esc(src)}"`:`data-src="${esc(src)}" data-poster="${esc(poster||'')}"`} muted loop autoplay playsinline ${attrs}></video>`;
 const big=src=>src&&src.startsWith('https://lh3.googleusercontent.com/')?src.replace(/=w\d+$/,'=w1600'):src;
