@@ -542,6 +542,9 @@ body.mob.mv-feed #feed .pview.psize{justify-content:center!important;padding-top
 #lbcap .cvbar{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 #lbcap .cvbar button{border:0;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:500;background:rgba(255,255,255,.16);color:inherit;cursor:pointer}#lbcap .cvbar button.on{background:rgba(255,255,255,.9);color:#111}
 #lbcap .cvbar .cvt b{font-weight:700;margin-right:4px}#lbcap .cvbar .cvt i{font-style:normal;opacity:.55;margin-left:8px}
+
+/* ---- 29 Dec 2026 (Eli): ready posts get a tiny green dot on the phone (Focus and Everything views, only while # numbers are on) ---- */
+.ft .rdot{position:absolute;left:25px;bottom:24px;width:9px;height:9px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 1.5px #fff,0 0 3px rgba(0,0,0,.4);pointer-events:none;z-index:3}
 </style>
 </head>
 <body>
@@ -579,7 +582,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='8e34194b8a';
+const APPV='5a78a75bd5';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -1093,6 +1096,13 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
   if(!CV||$i('lb').hidden)return;const n=e.target.closest('[data-cv]');if(n){e.stopPropagation();CV.i+=+n.dataset.cv;draw();return}
   const u=e.target.closest('[data-cvuse]');if(u){e.stopPropagation();const key=u.dataset.cvuse,p=D.posts.find(q=>q.key===CV.k);setP(CV.k,s=>{s.cover=key;s.noCover=false});ev(CV.k,'cover',{v:key},'Cover: '+p.covers[key][1]);render();renderFeed();draw()}},true);
  document.addEventListener('keydown',e=>{if(!CV)return;if($i('lb').hidden){CV=null;return}if(e.key==='ArrowRight'){CV.i++;draw()}else if(e.key==='ArrowLeft'){CV.i--;draw()}else if(e.key==='Enter'){const b=document.querySelector('[data-cvuse]');if(b)b.click()}});
+})();
+
+/* ---- 29 Dec 2026 (Eli): green dot on phone tiles of posts marked Ready to schedule. Sits on the corner of the number badge; hidden in the Ready view and when # is off ---- */
+(function(){
+ function dots(){try{document.querySelectorAll('.ft .rdot').forEach(n=>n.remove());if(PVIEW==='next'||(ST.feed||{}).marks!==true)return;
+  document.querySelectorAll('.ft.plan[data-fkey]').forEach(t=>{const k=(t.dataset.fkey||'').replace(/^post:/,'');if(k&&P(k).schedule){const i=document.createElement('i');i.className='rdot';i.title='Ready to schedule';t.appendChild(i)}})}catch(e){}}
+ const _rf=renderFeed;renderFeed=function(){const r=_rf.apply(this,arguments);dots();return r};dots();
 })();
 </script>
 </body>
