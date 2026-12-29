@@ -579,7 +579,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='d2b3bf1050';
+const APPV='8e34194b8a';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -772,7 +772,7 @@ function pickHtml(p,s){const dr=s.drop||{};const gone=list(p,s).filter((x,i)=>i>
  ${page.length<vis.length?`<button class="more" data-more="${p.key}">Show ${Math.min(24,vis.length-page.length)} more</button>`:''}</details>`}
 function askHtml(p,s){let h='';if(p.ask)h+=`<div class="choice"><b>Your call</b><p class="hint" style="margin:0">${esc(p.ask.q)}</p><div class="chips">${p.ask.opts.map(o=>`<button class="chip ${s.ask===o?'on':''}" data-post="${p.key}" data-f="ask" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;return h}
 function movTile(p,s,ck){if(p.r45)return '';const ready=p.moving&&p.moving[2]===ck;
- const lab=ready?(s.moving?'✓ Moving cover in use (tap for the still one)':'Moving cover: the letters gently boil (tap to use)'):(s.moving?'✓ Moving cover asked for':'Make this cover move (letters gently boil)');
+ const lab=ready?(s.moving?'✓ Moving cover in use (tap for the still one)':'Moving cover (tap to use)'):(s.moving?'✓ Moving cover asked for':'Make this cover move (letters gently boil)');
  const pic=ready?VID(p.moving[0],p.moving[1]):`<div class="movph" data-bg="${esc(p.covers[ck][0])}"><span>▶</span></div>`;
  return `<button class="cov movc ${s.moving?'on':''}" data-moving="${p.key}">${pic}<span>${lab}</span></button>`}
 /* Reorder (7 Dec 2026): GRID = posts currently shown as the small reorder grid (this visit only). */
