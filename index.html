@@ -563,6 +563,7 @@ body.mob .covrow .cov .covfav{opacity:.85}body.mob .covrow .cov .covx{opacity:.6
 </head>
 <body>
 <div id="gate"><form id="gateform"><h1>Post Studio</h1><p class="hint">Your page for designing and scheduling posts. Type the password once on this device and it remembers you.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus><button type="submit">Open</button><div class="err" id="gateerr"></div></form></div>
+<script>/* 29 Dec (Eli): a device that is already remembered goes straight to the page, no flash of the password box */try{if(localStorage.getItem("ps.key"))document.getElementById("gate").style.display="none"}catch(e){}setTimeout(function(){var g=document.getElementById("gate");if(g)g.style.display=""},9000)</script>
 <div class="wrap" id="app" hidden>
 <header class="top"><div class="topline"><h1>Post Studio</h1><span class="status" id="status"></span><button id="refreshbtn" class="chip" style="margin-left:auto;font-size:13px;padding:4px 10px" title="Check for the newest version now">↻ Refresh</button></div><div id="offline"></div></header>
 <nav class="jump" id="jump"></nav>
@@ -596,10 +597,11 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='fbac6a2820';
+const APPV='56c14ea401';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
+ {const g_=document.getElementById('gate');if(g_)g_.style.display=''}
  $('#gateform').addEventListener('submit',async e=>{e.preventDefault();$('#gateerr').textContent='';const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Checking…';
   try{const raw=await deriveKey($('#pw').value);await tryOpen(raw);try{localStorage.setItem('ps.key',b64e(raw))}catch(_){}start()}
   catch(err){$('#gateerr').textContent="That's not it. Try again.";btn.disabled=false;btn.textContent='Open'}})})();
@@ -663,7 +665,15 @@ function prepData(D){
   D.eliPool=(D.eliPool||[]);return D}
 let CHECKING=false;
 async function checkBuild(manual){if(CHECKING||!D)return;CHECKING=true;try{const m=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
-  if(APPV&&m.app&&m.app!==APPV){$('#offline').innerHTML=`<div class="offline" style="cursor:pointer" id="newbuild" data-v="${esc(m.app)}">The page itself has been improved. Tap here to load the new version.</div>`;if(manual)toast('Tap the yellow bar to load the new page');return}
+  if(APPV&&m.app&&m.app!==APPV){
+   /* 29 Dec (Eli: 'I'd like it to just show any changes automatically'): when the page itself has changed and he is not typing, dragging, saving or looking at a picture
+      full screen, it reloads by itself and comes back to the same scroll position (open posts and sections are already remembered). Otherwise the yellow bar waits. */
+   const lbx=document.getElementById('lb'),shx=document.getElementById('sheet'),ae=document.activeElement;
+   const idle=!document.querySelector('.strip.dragging,.sortable-chosen,.sortable-drag')&&!(ae&&/^(TEXTAREA|INPUT)$/.test(ae.tagName))&&!DIRTY.size&&!saving&&(!lbx||lbx.hidden)&&(!shx||shx.hidden);
+   let tries=0;try{tries=+(sessionStorage.getItem('ps.autotry')||0)}catch(e){}
+   if(idle&&tries<3){try{sessionStorage.setItem('ps.autoy',String(scrollY));sessionStorage.setItem('ps.autotry',String(tries+1));const fd=document.querySelector('.ph-scroll,#fscroll');sessionStorage.setItem('ps.autoph',String(window._phTop||0))}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m.app));return}
+   $('#offline').innerHTML=`<div class="offline" style="cursor:pointer" id="newbuild" data-v="${esc(m.app)}">The page itself has been improved. Tap here to load the new version.</div>`;if(manual)toast('Tap the yellow bar to load the new page');return}
   const mine=D.stamp||D.built,theirs=m.stamp||m.built;
   if(theirs&&theirs!==mine){const busy=document.querySelector('.strip.dragging')||(document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)&&!manual);
    if(busy)return;const y=scrollY;const nd=prepData(JSON.parse(TD.decode(await fetchDec(fresh('data.enc')))));if((nd.stamp||nd.built)===mine){if(manual)toast('Still arriving, try again in a few seconds');return}
@@ -677,7 +687,10 @@ function pending(){return ST.events.filter(e=>!e.batch)}
 async function start(){$('#gate').remove();$('#app').hidden=false;$('#sendbar').hidden=false;
  const [raw,got]=await Promise.all([fetchDec(fresh('data.enc')),ghGet().catch(()=>({st:null,sha:null}))]);D=prepData(JSON.parse(TD.decode(raw)));
  ST={...blank(),...((got&&got.st)||{})};if(got){REMOTE_SHA=got.sha;LASTREMOTE=got.st}
- renderAll();hydrate();checkBuild()}
+ renderAll();hydrate();
+ try{const y=sessionStorage.getItem('ps.autoy');if(y!=null){sessionStorage.removeItem('ps.autoy');const ph=+(sessionStorage.getItem('ps.autoph')||0);if(ph)window._phTop=ph;setTimeout(()=>{scrollTo(0,+y);try{renderFeed()}catch(e){}toast('Updated just now')},350)}
+  setTimeout(()=>{try{sessionStorage.removeItem('ps.autotry')}catch(e){}},60000)}catch(e){}
+ checkBuild()}
 function renderAll(){setTimeout(()=>{const rb=$('#refreshbtn'),ft=$('#foot');if(rb&&ft)rb.title=ft.textContent},0);renderHeader();renderCal();renderSched();render();renderHeroes();renderPosted();renderFeed();updateSend();hydrate();initSort();initSecSort()}
 /* ============ feed mock-up ============ */
 function onFeed(p){const s=P(p.key);return s.onfeed==null?(s.stage||'later')==='focus':!!s.onfeed}
@@ -1135,8 +1148,10 @@ function covFam(p){const m=p.covmeta||{},keys=Object.keys(p.covers);const root=k
 function covName(p,k){return covFam(p).name[k]||''}
 function covOrder(p,s){const F=covFam(p),d=s.coverDrop||{},aw=s.covAway||{},fav=s.covFav||{},ck=covKey(p,s);const live=F.keys.filter(k=>!d[k]);
  const shown=live.filter(k=>!aw[k]||k===ck),away=live.filter(k=>aw[k]&&k!==ck);const favRoots=[...new Set(shown.filter(k=>fav[k]).map(F.root))];const groups=[];
- if(favRoots.length){const ks=[];favRoots.forEach(r=>shown.filter(k=>F.root(k)===r).forEach(k=>ks.push(k)));groups.push({label:'Favourites',fav:true,keys:ks})}
- const rest=shown.filter(k=>!favRoots.includes(F.root(k)));[...new Set(rest.map(k=>(F.m[k]||{}).ro||0))].sort((x,y)=>y-x).forEach(ro=>{const ks=rest.filter(k=>((F.m[k]||{}).ro||0)===ro),mm=F.m[ks[0]]||{};groups.push({label:ro?mm.r:'Originals',at:mm.at,keys:ks})});
+ /* 29 Dec, later (Eli: 'only some things are favourited in the favourites row, and the rounds aren't updating'): the Favourites row holds exactly the hearted options;
+    every other option stays in its own round's row, so each new round shows up as a row. Names (L5, L7) carry the family. */
+ const favKs=shown.filter(k=>fav[k]);if(favKs.length)groups.push({label:'Favourites',fav:true,keys:favKs});
+ const rest=shown.filter(k=>!fav[k]);[...new Set(rest.map(k=>(F.m[k]||{}).ro||0))].sort((x,y)=>y-x).forEach(ro=>{const ks=rest.filter(k=>((F.m[k]||{}).ro||0)===ro),mm=F.m[ks[0]]||{};groups.push({label:ro?mm.r:'Originals',at:mm.at,keys:ks})});
  return {groups,away,F,flat:groups.flatMap(g=>g.keys)}}
 function covRows(p,s,ck){const O=covOrder(p,s),fav=s.covFav||{},multi=Object.keys(p.covers).length>1;
  const btn=(k,aw)=>{const v=p.covers[k],n=O.F.name[k];return `<button class="cov ${ck===k&&!s.noCover&&!aw?'on':''}${aw?' away':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${n}: ${esc(v[1])}${aw?' (put away: tap to bring it back)':''}"><i class="covl">${n}</i>${multi&&!aw?`<i class="covfav${fav[k]?' on':''}" data-covfav="${k}" data-post="${p.key}" title="${fav[k]?'Take out of favourites':'Favourite'}">${fav[k]?'♥':'♡'}</i>`:''}${multi&&!aw&&ck!==k?`<i class="covx" data-covaway="${k}" data-post="${p.key}" title="Put away">✕</i>`:''}${IMG(v[0])}<span>${esc(v[1])}</span></button>`};
