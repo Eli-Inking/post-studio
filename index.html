@@ -551,6 +551,14 @@ body.mob.mv-feed #feed .pview.psize{justify-content:center!important;padding-top
 .ft .caro rect{stroke:none!important;fill:#fff!important}.ft .caro path{stroke:#fff!important;stroke-width:4px!important;fill:none!important}
 /* ---- 29 Dec 2026 (Eli): Instagram's carousel mark (two stacked squares, top right) on phone tiles of posts with more than one slide; copied from his 4 Nov screenshot ---- */
 .ft .caro{position:absolute;top:3.9%;right:5%;width:11.4%;height:auto;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.09)) drop-shadow(0 0 4px rgba(0,0,0,.05));pointer-events:none;z-index:2}
+
+/* ---- 29 Dec 2026 (Eli): cover options in rounds, with favourites and a put-away fold ---- */
+.covrows{display:block}.covhead{font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:14px 0 6px;display:flex;align-items:center;gap:7px}.covrows>.covhead:first-child{margin-top:6px}
+.covhead .rnew{width:7px;height:7px;border-radius:50%;background:var(--blue,#2f6fed);display:inline-block}
+.covrow .cov .covfav,.covrow .cov .covx{position:absolute;right:5px;top:5px;font:400 13px/20px -apple-system,system-ui,sans-serif;font-style:normal;width:20px;height:20px;text-align:center;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;z-index:2;opacity:0;transition:opacity .12s;cursor:pointer}
+.covrow .cov .covx{top:29px;font-size:11px}.covrow .cov:hover .covfav,.covrow .cov:hover .covx{opacity:.9}.covrow .cov .covfav.on{opacity:1;color:#ff7a8a}
+body.mob .covrow .cov .covfav{opacity:.85}body.mob .covrow .cov .covx{opacity:.6}
+.covawayt{border:0;background:none;color:inherit;opacity:.42;font-size:12px;cursor:pointer;padding:8px 0 2px;margin-top:4px;text-transform:none;letter-spacing:0;font-weight:400}.covawayt:hover{opacity:.8}.covrow .cov.away{opacity:.55}
 </style>
 </head>
 <body>
@@ -588,7 +596,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='71173ada46';
+const APPV='b7de5893f9';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -796,7 +804,7 @@ function initSort(){if(!window.Sortable)return;document.querySelectorAll('#app d
 /* ============ cards ============ */
 function receipt(p){const r=p.receipt;if(!r||!r.at)return '';const t=Date.parse(r.at);if(!(Date.now()-t<72e5))return '';if((ST.events||[]).some(e=>e.post===p.key&&e.at>r.at))return '';return `<p class="rcpt">Updated ${esc(fmtDT(r.at))}: ${esc(r.text||'')}</p>`}
 function card(p){const s=P(p.key);const ck=covKey(p,s);
- const covers=Object.entries(p.covers).filter(([k])=>!(s.coverDrop||{})[k]).map(([k,v],ci)=>`<button class="cov ${ck===k&&!s.noCover?'on':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${String.fromCharCode(65+ci)}: ${esc(v[1])}"><i class="covl">${String.fromCharCode(65+ci)}</i>${IMG(v[0])}<span>${esc(v[1])}</span></button>`).join('');
+ const covers=covRows(p,s,ck);  /* 29 Dec: rounds, family names, favourites, put away */
  const opts=p.options?`<div class="choice"><b>Spine shots</b><div class="chips">${Object.entries(p.options).map(([k,v])=>{const ok=p.options[s.option]?s.option:first(p.options);return `<button class="chip ${ok===k?'on':''}" data-post="${p.key}" data-f="option" data-v="${k}">${esc(v[0])}</button>`}).join('')}</div></div>`:'';
  const h=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id]))[0]||list(p,s)[0];const thumb=h.poster||h.src;const nPick=Object.values(s.picks||{}).filter(Boolean).length;const nSl=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id])).length;
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
@@ -804,7 +812,7 @@ function card(p){const s=P(p.key);const ck=covKey(p,s);
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}<span class="rowmv"><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top of its section">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom of its section">⤓</button></span></b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span>${(()=>{const M=window._DM||{};const n=Object.values(M).filter(L=>L.some(e=>e.post===p.key)).length;return n?`<span class="dupn" title="Tattoos in this post that are also in another post">${n} also elsewhere</span>`:''})()}</span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
  <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="chip reo ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'Done reordering':'Reorder slides'}</button></div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
- <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options':'Cover'}</b>${Object.keys(p.covers).length>1?`<button type="button" class="covview" data-covview="${p.key}">View full screen</button>`:''}<div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
+ <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options':'Cover'}</b>${Object.keys(p.covers).length>1?`<button type="button" class="covview" data-covview="${p.key}">View full screen</button>`:''}<div class="covrows">${covers}${movTile(p,s,ck)?`<div class="covrow">${movTile(p,s,ck)}</div>`:''}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
  ${receipt(p)}
  <div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption${s.caption!=null&&s.caption!==p.caption?'<i class="capok">edited ✓</i>':''}</b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>
  ${s.schedule?`<p class="rcpt">Marked ready ${esc(fmtDT(s.scheduleAt||''))}. Tell me in chat and I'll schedule it.</p>`:''}
@@ -1096,9 +1104,9 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
 
 /* ===== 29 Dec: full-screen cover compare ===== */
 (()=>{let CV=null;const $i=id=>document.getElementById(id);
- function draw(){if(!CV)return;const p=D.posts.find(q=>q.key===CV.k),s=P(CV.k);const keys=Object.keys(p.covers).filter(c=>!(s.coverDrop||{})[c]);if(!keys.length)return;CV.i=(CV.i+keys.length)%keys.length;const key=keys[CV.i],v=p.covers[key],sel=covKey(p,s)===key&&!s.noCover,L=String.fromCharCode(65+CV.i);
+ function draw(){if(!CV)return;const p=D.posts.find(q=>q.key===CV.k),s=P(CV.k);const keys=covOrder(p,s).flat;if(!keys.length)return;CV.i=(CV.i+keys.length)%keys.length;const key=keys[CV.i],v=p.covers[key],sel=covKey(p,s)===key&&!s.noCover,L=covName(p,key)+((s.covFav||{})[key]?' ♥':'');
   mediaURL(v[0]).then(u=>{$i('lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$i('lbcap').innerHTML=`<span class="cvbar"><button data-cv="-1" title="Previous (←)">←</button><span class="cvt"><b>${L}</b> ${esc(v[1])} <i>${CV.i+1} of ${keys.length}</i></span><button data-cv="1" title="Next (→)">→</button><button data-cvuse="${esc(key)}" class="${sel?'on':''}" title="Enter">${sel?'Selected ✓':'Use this cover'}</button></span>`;lb={post:null,i:0};$i('lbstage').innerHTML='';lbChrome();$i('lb').hidden=false})}
- document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o){e.preventDefault();const k=o.dataset.covview,p=D.posts.find(q=>q.key===k),s=P(k);const keys=Object.keys(p.covers).filter(c=>!(s.coverDrop||{})[c]);CV={k,i:Math.max(0,keys.indexOf(covKey(p,s)))};draw();return}
+ document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o){e.preventDefault();const k=o.dataset.covview,p=D.posts.find(q=>q.key===k),s=P(k);const keys=covOrder(p,s).flat;CV={k,i:Math.max(0,keys.indexOf(covKey(p,s)))};draw();return}
   if(!CV||$i('lb').hidden)return;const n=e.target.closest('[data-cv]');if(n){e.stopPropagation();CV.i+=+n.dataset.cv;draw();return}
   const u=e.target.closest('[data-cvuse]');if(u){e.stopPropagation();const key=u.dataset.cvuse,p=D.posts.find(q=>q.key===CV.k);setP(CV.k,s=>{s.cover=key;s.noCover=false});ev(CV.k,'cover',{v:key},'Cover: '+p.covers[key][1]);render();renderFeed();draw()}},true);
  document.addEventListener('keydown',e=>{if(!CV)return;if($i('lb').hidden){CV=null;return}if(e.key==='ArrowRight'){CV.i++;draw()}else if(e.key==='ArrowLeft'){CV.i--;draw()}else if(e.key==='Enter'){const b=document.querySelector('[data-cvuse]');if(b)b.click()}});
@@ -1113,6 +1121,30 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
   document.querySelectorAll('.ft.plan[data-fkey]').forEach(t=>{const k=(t.dataset.fkey||'').replace(/^post:/,'');if(k&&P(k).schedule){const i=document.createElement('i');i.className='rdot';i.title='Ready to schedule';t.appendChild(i)}})}catch(e){}}
  const _rf=renderFeed;renderFeed=function(){const r=_rf.apply(this,arguments);dots();return r};dots();
 })();
+
+/* ---- 29 Dec 2026 (Eli): cover options that keep track of themselves ----
+   Rounds as rows (newest first), names that never shift (an improved version of I is I2, then I3), a heart for favourites (their own row at the top,
+   each with its newer versions beside it), and a faint Put away fold. Data: p.covmeta (round and parent, from gen2.py), s.covFav and s.covAway (Eli's taps). */
+function covFam(p){const m=p.covmeta||{},keys=Object.keys(p.covers);const root=k=>{let g=0;while(m[k]&&m[k].parent&&p.covers[m[k].parent]&&g++<6)k=m[k].parent;return k};
+ const name={};keys.filter(k=>root(k)===k).forEach((k,i)=>{name[k]=i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i);keys.filter(c=>c!==k&&root(c)===k).forEach((c,j)=>{name[c]=name[k]+(j+2)})});return {m,keys,root,name}}
+function covName(p,k){return covFam(p).name[k]||''}
+function covOrder(p,s){const F=covFam(p),d=s.coverDrop||{},aw=s.covAway||{},fav=s.covFav||{},ck=covKey(p,s);const live=F.keys.filter(k=>!d[k]);
+ const shown=live.filter(k=>!aw[k]||k===ck),away=live.filter(k=>aw[k]&&k!==ck);const favRoots=[...new Set(shown.filter(k=>fav[k]).map(F.root))];const groups=[];
+ if(favRoots.length){const ks=[];favRoots.forEach(r=>shown.filter(k=>F.root(k)===r).forEach(k=>ks.push(k)));groups.push({label:'Favourites',fav:true,keys:ks})}
+ const rest=shown.filter(k=>!favRoots.includes(F.root(k)));[...new Set(rest.map(k=>(F.m[k]||{}).ro||0))].sort((x,y)=>y-x).forEach(ro=>{const ks=rest.filter(k=>((F.m[k]||{}).ro||0)===ro),mm=F.m[ks[0]]||{};groups.push({label:ro?mm.r:'Originals',at:mm.at,keys:ks})});
+ return {groups,away,F,flat:groups.flatMap(g=>g.keys)}}
+function covRows(p,s,ck){const O=covOrder(p,s),fav=s.covFav||{},multi=Object.keys(p.covers).length>1;
+ const btn=(k,aw)=>{const v=p.covers[k],n=O.F.name[k];return `<button class="cov ${ck===k&&!s.noCover&&!aw?'on':''}${aw?' away':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${n}: ${esc(v[1])}${aw?' (put away: tap to bring it back)':''}"><i class="covl">${n}</i>${multi&&!aw?`<i class="covfav${fav[k]?' on':''}" data-covfav="${k}" data-post="${p.key}" title="${fav[k]?'Take out of favourites':'Favourite'}">${fav[k]?'♥':'♡'}</i>`:''}${multi&&!aw&&ck!==k?`<i class="covx" data-covaway="${k}" data-post="${p.key}" title="Put away">✕</i>`:''}${IMG(v[0])}<span>${esc(v[1])}</span></button>`};
+ const heads=O.groups.length>1,fresh=g=>g.at&&(Date.now()-new Date(g.at).getTime())<7*864e5,firstRound=O.groups.findIndex(g=>!g.fav);
+ let h=O.groups.map((g,i)=>`${heads?`<div class="covhead">${g.fav?'♥ ':''}${esc(g.label)}${i===firstRound&&fresh(g)?'<i class="rnew" title="New this week"></i>':''}</div>`:''}<div class="covrow">${g.keys.map(k=>btn(k)).join('')}</div>`).join('');
+ if(O.away.length)h+=`<button type="button" class="covawayt" data-covawayt="${p.key}">Put away (${O.away.length})</button><div class="covrow" hidden>${O.away.map(k=>btn(k,true)).join('')}</div>`;
+ return h}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-covawayt]');if(t){e.preventDefault();e.stopPropagation();const r=t.nextElementSibling;if(r)r.hidden=!r.hidden;return}
+ const f=e.target.closest('[data-covfav]');if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.post,c=f.dataset.covfav,p=D.posts.find(q=>q.key===k);let on;setP(k,s=>{const m={...(s.covFav||{})};if(m[c])delete m[c];else m[c]=true;on=!!m[c];s.covFav=m});ev(k,'covfav',{cover:c,on},`${on?'Favourite cover':'No longer a favourite cover'}: ${covName(p,c)} ${p.covers[c][1]}`);render();return}
+ const x=e.target.closest('[data-covaway]');if(x){e.preventDefault();e.stopPropagation();const k=x.dataset.post,c=x.dataset.covaway,p=D.posts.find(q=>q.key===k);setP(k,s=>{s.covAway={...(s.covAway||{}),[c]:true}});ev(k,'covaway',{cover:c,on:true},`Put away cover ${covName(p,c)}: ${p.covers[c][1]}`);render();return}
+ const b=e.target.closest('.cov.away');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.post,c=b.dataset.v,p=D.posts.find(q=>q.key===k);setP(k,s=>{const m={...(s.covAway||{})};delete m[c];s.covAway=m});ev(k,'covaway',{cover:c,on:false},`Brought back cover ${covName(p,c)}: ${p.covers[c][1]}`);render();return}
+},true);
 </script>
 </body>
 </html>
