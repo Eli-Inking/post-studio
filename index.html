@@ -547,6 +547,8 @@ body.mob.mv-feed #feed .pview.psize{justify-content:center!important;padding-top
 .ft .rdot{position:absolute;left:7px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 1.5px #fff,0 0 3px rgba(0,0,0,.4);pointer-events:none;z-index:3}
 
 body.marks .ft .rdot{left:26px;bottom:25px}  /* with # on, the dot sits on the corner of the number badge */
+/* the page's general icon rule draws a dark 1.7px line round every svg shape; that was the black outline on the carousel mark. Switched off here. */
+.ft .caro rect{stroke:none!important;fill:#fff!important}.ft .caro path{stroke:#fff!important;stroke-width:4px!important;fill:none!important}
 /* ---- 29 Dec 2026 (Eli): Instagram's carousel mark (two stacked squares, top right) on phone tiles of posts with more than one slide; copied from his 4 Nov screenshot ---- */
 .ft .caro{position:absolute;top:3.9%;right:5%;width:11.4%;height:auto;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.09)) drop-shadow(0 0 4px rgba(0,0,0,.05));pointer-events:none;z-index:2}
 </style>
@@ -586,7 +588,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='a590bf7701';
+const APPV='16bae11c73';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
