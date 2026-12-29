@@ -545,6 +545,9 @@ body.mob.mv-feed #feed .pview.psize{justify-content:center!important;padding-top
 
 /* ---- 29 Dec 2026 (Eli): ready posts get a tiny green dot on the phone (Focus and Everything views, only while # numbers are on) ---- */
 .ft .rdot{position:absolute;left:25px;bottom:24px;width:9px;height:9px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 1.5px #fff,0 0 3px rgba(0,0,0,.4);pointer-events:none;z-index:3}
+
+/* ---- 29 Dec 2026 (Eli): Instagram's carousel mark (two stacked squares, top right) on phone tiles of posts with more than one slide; copied from his 4 Nov screenshot ---- */
+.ft .caro{position:absolute;top:8px;right:8px;width:15px;height:15px;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.35));pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
@@ -582,7 +585,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='5a78a75bd5';
+const APPV='60be93e28b';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -1100,7 +1103,10 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
 
 /* ---- 29 Dec 2026 (Eli): green dot on phone tiles of posts marked Ready to schedule. Sits on the corner of the number badge; hidden in the Ready view and when # is off ---- */
 (function(){
- function dots(){try{document.querySelectorAll('.ft .rdot').forEach(n=>n.remove());if(PVIEW==='next'||(ST.feed||{}).marks!==true)return;
+ const CARO='<svg class="caro" viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="14" rx="3.5" fill="#fff"/><path fill="#fff" fill-opacity=".62" d="M18.5 7.500C20.200 7.500 21.500 8.800 21.500 11V18C21.500 20 20 21.500 18 21.500H11C8.800 21.500 7.500 20.200 7.500 18.500H15C17 18.500 18.500 17 18.500 15Z"/></svg>';
+ // carousel mark: any planned or scheduled post with more than one slide, unless the pin already sits in that corner (as on Instagram)
+ function caro(){try{document.querySelectorAll('.ft .caro').forEach(n=>n.remove());document.querySelectorAll('.ft.plan[data-fkey],.ft.sched[data-fkey]').forEach(t=>{const k=(t.dataset.fkey||'').replace(/^post:/,'');const p=k&&D.posts.find(q=>q.key===k);if(p&&!t.querySelector('.pinico')&&list(p,P(k)).length>1)t.insertAdjacentHTML('beforeend',CARO)})}catch(e){}}
+ function dots(){caro();try{document.querySelectorAll('.ft .rdot').forEach(n=>n.remove());if(PVIEW==='next'||(ST.feed||{}).marks!==true)return;
   document.querySelectorAll('.ft.plan[data-fkey]').forEach(t=>{const k=(t.dataset.fkey||'').replace(/^post:/,'');if(k&&P(k).schedule){const i=document.createElement('i');i.className='rdot';i.title='Ready to schedule';t.appendChild(i)}})}catch(e){}}
  const _rf=renderFeed;renderFeed=function(){const r=_rf.apply(this,arguments);dots();return r};dots();
 })();
