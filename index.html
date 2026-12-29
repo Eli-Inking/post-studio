@@ -536,6 +536,12 @@ body.ps-large #feed .pview.psize .seg3.tog{flex-direction:row;align-self:flex-st
 body.ps-large #feed .pview .seg3 button{flex:0 0 auto}
 body.mob.mv-feed #feed .pview{width:100%;max-width:none}
 body.mob.mv-feed #feed .pview.psize{justify-content:center!important;padding-top:0}
+/* 29 Dec: cover letters + full-screen compare */
+.covrow .cov{position:relative}.covrow .cov .covl{position:absolute;left:4px;top:4px;font:600 10px/1 -apple-system,system-ui,sans-serif;font-style:normal;padding:3px 4px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;z-index:1}
+.covview{border:0;background:none;color:inherit;font-size:12.5px;opacity:.6;margin-left:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0;text-transform:none;letter-spacing:0;font-weight:400}.covview:hover{opacity:1}
+#lbcap .cvbar{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#lbcap .cvbar button{border:0;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:500;background:rgba(255,255,255,.16);color:inherit;cursor:pointer}#lbcap .cvbar button.on{background:rgba(255,255,255,.9);color:#111}
+#lbcap .cvbar .cvt b{font-weight:700;margin-right:4px}#lbcap .cvbar .cvt i{font-style:normal;opacity:.55;margin-left:8px}
 </style>
 </head>
 <body>
@@ -573,7 +579,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='14c916bedb';
+const APPV='d2b3bf1050';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -781,7 +787,7 @@ function initSort(){if(!window.Sortable)return;document.querySelectorAll('#app d
 /* ============ cards ============ */
 function receipt(p){const r=p.receipt;if(!r||!r.at)return '';const t=Date.parse(r.at);if(!(Date.now()-t<72e5))return '';if((ST.events||[]).some(e=>e.post===p.key&&e.at>r.at))return '';return `<p class="rcpt">Updated ${esc(fmtDT(r.at))}: ${esc(r.text||'')}</p>`}
 function card(p){const s=P(p.key);const ck=covKey(p,s);
- const covers=Object.entries(p.covers).filter(([k])=>!(s.coverDrop||{})[k]).map(([k,v])=>`<button class="cov ${ck===k&&!s.noCover?'on':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${esc(v[1])}">${IMG(v[0])}<span>${esc(v[1])}</span></button>`).join('');
+ const covers=Object.entries(p.covers).filter(([k])=>!(s.coverDrop||{})[k]).map(([k,v],ci)=>`<button class="cov ${ck===k&&!s.noCover?'on':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${String.fromCharCode(65+ci)}: ${esc(v[1])}"><i class="covl">${String.fromCharCode(65+ci)}</i>${IMG(v[0])}<span>${esc(v[1])}</span></button>`).join('');
  const opts=p.options?`<div class="choice"><b>Spine shots</b><div class="chips">${Object.entries(p.options).map(([k,v])=>{const ok=p.options[s.option]?s.option:first(p.options);return `<button class="chip ${ok===k?'on':''}" data-post="${p.key}" data-f="option" data-v="${k}">${esc(v[0])}</button>`}).join('')}</div></div>`:'';
  const h=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id]))[0]||list(p,s)[0];const thumb=h.poster||h.src;const nPick=Object.values(s.picks||{}).filter(Boolean).length;const nSl=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id])).length;
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
@@ -789,7 +795,7 @@ function card(p){const s=P(p.key);const ck=covKey(p,s);
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}<span class="rowmv"><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top of its section">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom of its section">⤓</button></span></b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span>${(()=>{const M=window._DM||{};const n=Object.values(M).filter(L=>L.some(e=>e.post===p.key)).length;return n?`<span class="dupn" title="Tattoos in this post that are also in another post">${n} also elsewhere</span>`:''})()}</span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
  <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="chip reo ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'Done reordering':'Reorder slides'}</button></div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
- <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options (tap to try)':'Cover'}</b><div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
+ <div class="choice"><b>${Object.keys(p.covers).length>1||!p.r45?'Cover options':'Cover'}</b>${Object.keys(p.covers).length>1?`<button type="button" class="covview" data-covview="${p.key}">View full screen</button>`:''}<div class="covrow">${covers}${movTile(p,s,ck)}</div></div>${opts}${pickHtml(p,s)}${askHtml(p,s)}
  ${receipt(p)}
  <div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption${s.caption!=null&&s.caption!==p.caption?'<i class="capok">edited ✓</i>':''}</b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>
  ${s.schedule?`<p class="rcpt">Marked ready ${esc(fmtDT(s.scheduleAt||''))}. Tell me in chat and I'll schedule it.</p>`:''}
@@ -1077,6 +1083,16 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
    else{const secs=[...document.querySelectorAll('#app details[data-sec]')].filter(d=>d.id!=='pan-feed'&&!['pan-posted','pan-cal'].includes(d.id)&&d.querySelector('.plist details.post, #heroes .hero, .srow'));sheet(`<h3>Jump to</h3><button class="opt" data-mjump="feed">Your feed</button>`+secs.map(d=>{const h=d.querySelector('h2'),n=h.querySelector('i');return `<button class="opt" data-mjump="${d.id}">${esc((h.childNodes[0].textContent||'').trim())}${n&&n.textContent?`<small>${esc(n.textContent)}</small>`:''}</button>`}).join('')+`<button class="chip" data-close="1" style="align-self:center">Cancel</button>`)}return}
   const j=e.target.closest('[data-mjump]');if(j){document.getElementById('sheet').hidden=true;const id=j.dataset.mjump;if(id==='feed'){setMV('feed');return}setMV('list');const d=document.getElementById(id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)}}});
  addEventListener('resize',()=>fitPhone());fitPhone();
+})();
+
+/* ===== 29 Dec: full-screen cover compare ===== */
+(()=>{let CV=null;const $i=id=>document.getElementById(id);
+ function draw(){if(!CV)return;const p=D.posts.find(q=>q.key===CV.k),s=P(CV.k);const keys=Object.keys(p.covers).filter(c=>!(s.coverDrop||{})[c]);if(!keys.length)return;CV.i=(CV.i+keys.length)%keys.length;const key=keys[CV.i],v=p.covers[key],sel=covKey(p,s)===key&&!s.noCover,L=String.fromCharCode(65+CV.i);
+  mediaURL(v[0]).then(u=>{$i('lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$i('lbcap').innerHTML=`<span class="cvbar"><button data-cv="-1" title="Previous (←)">←</button><span class="cvt"><b>${L}</b> ${esc(v[1])} <i>${CV.i+1} of ${keys.length}</i></span><button data-cv="1" title="Next (→)">→</button><button data-cvuse="${esc(key)}" class="${sel?'on':''}" title="Enter">${sel?'Selected ✓':'Use this cover'}</button></span>`;lb={post:null,i:0};$i('lbstage').innerHTML='';lbChrome();$i('lb').hidden=false})}
+ document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o){e.preventDefault();const k=o.dataset.covview,p=D.posts.find(q=>q.key===k),s=P(k);const keys=Object.keys(p.covers).filter(c=>!(s.coverDrop||{})[c]);CV={k,i:Math.max(0,keys.indexOf(covKey(p,s)))};draw();return}
+  if(!CV||$i('lb').hidden)return;const n=e.target.closest('[data-cv]');if(n){e.stopPropagation();CV.i+=+n.dataset.cv;draw();return}
+  const u=e.target.closest('[data-cvuse]');if(u){e.stopPropagation();const key=u.dataset.cvuse,p=D.posts.find(q=>q.key===CV.k);setP(CV.k,s=>{s.cover=key;s.noCover=false});ev(CV.k,'cover',{v:key},'Cover: '+p.covers[key][1]);render();renderFeed();draw()}},true);
+ document.addEventListener('keydown',e=>{if(!CV)return;if($i('lb').hidden){CV=null;return}if(e.key==='ArrowRight'){CV.i++;draw()}else if(e.key==='ArrowLeft'){CV.i--;draw()}else if(e.key==='Enter'){const b=document.querySelector('[data-cvuse]');if(b)b.click()}});
 })();
 </script>
 </body>
