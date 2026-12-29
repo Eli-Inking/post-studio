@@ -597,7 +597,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='56c14ea401';
+const APPV='53110957de';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -774,7 +774,7 @@ const flagged=id=>ST.photoFlags&&ST.photoFlags[id]&&ST.photoFlags[id].flag!=='po
 function covKey(p,s){const d=s.coverDrop||{};const ks=Object.keys(p.covers).filter(k=>!d[k]);return ks.includes(s.cover)?s.cover:(ks[0]||first(p.covers))}
 function askCover(k,id){const d=D.photos[id];setP(k,s=>{s.coverAsk={...(s.coverAsk||{}),[id]:new Date().toISOString()}});ev(k,'newcover',{id},`Make a cover from this slide: ${d?d.desc:id}`);toast("Asked: I'll letter a cover from that one");render()}
 function list(p,s){const ck=covKey(p,s);let ex=[];if(p.options){const ok=p.options[s.option]?s.option:first(p.options);ex=p.options[ok][1]}
- const a=[{src:p.covers[ck][0]}];if(s.moving&&p.moving&&p.moving[2]===ck)a[0]={src:p.moving[0],poster:p.moving[1],video:true,moving:true};a[0].cover=true;const noCov=!!s.noCover&&!p.r45;
+ const a=[{src:p.covers[ck][0]}];const mv_=movFor(p,ck);if(s.moving&&mv_)a[0]={src:mv_[0],poster:mv_[1],video:true,moving:true};a[0].cover=true;const noCov=!!s.noCover&&!p.r45;
  if(p.video&&p.videoAt==null)a.push({src:p.video[0],poster:p.video[1],video:true});ex.forEach(x=>a.push({src:x}));const sk=noCov?[]:((p.skip&&p.skip[ck])||[]);
  p.rest.map(x=>({src:x[0],id:x[1]})).filter(x=>!sk.includes(x.src)).forEach(x=>a.push(x));
  if(p.video&&p.videoAt!=null)a.splice(p.videoAt,0,{src:p.video[0],poster:p.video[1],video:true});
@@ -806,9 +806,9 @@ function pickHtml(p,s){const dr=s.drop||{};const gone=list(p,s).filter((x,i)=>i>
    +(O.length?`${bestN&&!q?`<h4 class="pgh">Everything else, best match first</h4>`:''}<div class="pgrid">${O.map(pi).join('')}</div>`:'')})()}
  ${page.length<vis.length?`<button class="more" data-more="${p.key}">Show ${Math.min(24,vis.length-page.length)} more</button>`:''}</details>`}
 function askHtml(p,s){let h='';if(p.ask)h+=`<div class="choice"><b>Your call</b><p class="hint" style="margin:0">${esc(p.ask.q)}</p><div class="chips">${p.ask.opts.map(o=>`<button class="chip ${s.ask===o?'on':''}" data-post="${p.key}" data-f="ask" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;return h}
-function movTile(p,s,ck){if(p.r45)return '';const ready=p.moving&&p.moving[2]===ck;
+function movTile(p,s,ck){if(p.r45)return '';const mv_=movFor(p,ck),ready=!!mv_;
  const lab=ready?(s.moving?'✓ Moving cover in use (tap for the still one)':'Moving cover (tap to use)'):(s.moving?'✓ Moving cover asked for':'Make this cover move (letters gently boil)');
- const pic=ready?VID(p.moving[0],p.moving[1]):`<div class="movph" data-bg="${esc(p.covers[ck][0])}"><span>▶</span></div>`;
+ const pic=ready?VID(mv_[0],mv_[1]):`<div class="movph" data-bg="${esc(p.covers[ck][0])}"><span>▶</span></div>`;
  return `<button class="cov movc ${s.moving?'on':''}" data-moving="${p.key}">${pic}<span>${lab}</span></button>`}
 /* Reorder (7 Dec 2026): GRID = posts currently shown as the small reorder grid (this visit only). */
 const GRID=new Set();
@@ -1165,6 +1165,10 @@ document.addEventListener('click',e=>{
  const x=e.target.closest('[data-covaway]');if(x){e.preventDefault();e.stopPropagation();const k=x.dataset.post,c=x.dataset.covaway,p=D.posts.find(q=>q.key===k);setP(k,s=>{s.covAway={...(s.covAway||{}),[c]:true}});ev(k,'covaway',{cover:c,on:true},`Put away cover ${covName(p,c)}: ${p.covers[c][1]}`);render();return}
  const b=e.target.closest('.cov.away');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.post,c=b.dataset.v,p=D.posts.find(q=>q.key===k);setP(k,s=>{const m={...(s.covAway||{})};delete m[c];s.covAway=m});ev(k,'covaway',{cover:c,on:false},`Brought back cover ${covName(p,c)}: ${p.covers[c][1]}`);render();return}
 },true);
+
+/* 29 Dec 2026 (Eli wanted a second animation on another cover of the same post): a post can have a moving version for several of its covers.
+   p.movs = {cover key: [video, still]} (from gen2.py MOVS); p.moving is the older single one. */
+function movFor(p,ck){if(p.movs&&p.movs[ck])return [p.movs[ck][0],p.movs[ck][1],ck];return p.moving&&p.moving[2]===ck?p.moving:null}
 </script>
 </body>
 </html>
