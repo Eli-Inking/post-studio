@@ -614,7 +614,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='ef0636cdb4';
+const APPV='118cb42802';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -1255,22 +1255,23 @@ document.addEventListener('click',e=>{
  document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o)window._cvpost=o.dataset.covview},true);
 
  const seen=new WeakSet();
- const VIO=new IntersectionObserver(es=>es.forEach(e=>{e.target._vis=e.isIntersecting;kick(e.target)}),{rootMargin:'150px'});
+ /* on screen or not is measured directly each look (an observer was tried first and did not always report, which would have left videos paused) */
+ const onScreen=v=>{const r=v.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>-150&&r.top<innerHeight+150&&r.right>-150&&r.left<innerWidth+150};
  function kick(v){if(!v.isConnected)return;if(v._vis===false||document.hidden){if(!v.paused)v.pause();return}
   if(!v.currentSrc&&!v.getAttribute('src')){if(v.dataset.src&&!v._lv)loadVid(v);return}
   if(v.paused||v.ended){try{v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
  function reload(v){v._rt=(v._rt||0)+1;if(v._rt>3)return;const path=v.dataset.src;
   if(path){try{if(URLS[path])URL.revokeObjectURL(URLS[path])}catch(_){}delete URLS[path];delete PENDING[path];mediaURL(path).then(u=>{if(!u||!v.isConnected)return;v.src=u;v.load();kick(v)})}
   else{try{v.load()}catch(_){}kick(v)}}
- function watch(v){if(seen.has(v))return;seen.add(v);v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');VIO.observe(v);
+ function watch(v){if(seen.has(v))return;seen.add(v);v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');
   v.addEventListener('error',()=>setTimeout(()=>reload(v),400));v.addEventListener('loadeddata',()=>kick(v))}
- function sweep(){document.querySelectorAll('video').forEach(v=>{watch(v);if(v._vis===false||document.hidden)return;kick(v);
+ function sweep(){document.querySelectorAll('video').forEach(v=>{watch(v);v._vis=onScreen(v);if(v._vis===false||document.hidden){kick(v);return}kick(v);
   const t=v.currentTime,has=!!v.currentSrc,stuck=has?(v.paused||v.readyState<2||t===v._lt):!!v._lv;v._lt=t;
   /* with a file loaded: 3 looks (about 5 s) without moving = reload. Still waiting for the file: give it 8 looks (about 12 s) before fetching again */
   if(stuck){v._st=(v._st||0)+1;if(v._st>=(has?3:8)){v._st=0;reload(v)}}else{v._st=0}})}
- setInterval(sweep,1500);
+ setInterval(sweep,1500);let st_=0;addEventListener('scroll',()=>{if(st_)return;st_=setTimeout(()=>{st_=0;sweep()},250)},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(sweep,200)});
- ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('video').forEach(v=>{if(v._vis!==false)kick(v)}),{capture:true,passive:true}));
+ ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('video').forEach(v=>{v._vis=onScreen(v);if(v._vis)kick(v)}),{capture:true,passive:true}));
  window._vidState=()=>[...document.querySelectorAll('video')].map(v=>({vis:v._vis,paused:v.paused,rs:v.readyState,t:+v.currentTime.toFixed(2),rt:v._rt||0}));
 })();
 </script>
