@@ -573,6 +573,9 @@ body.mob .covline .cm.lab{display:none}
 .pick summary .pleft{font-style:normal;font-weight:400;opacity:.5;margin-left:10px;font-size:12.5px}
 .ptools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}.ptools .hint{margin:0 4px 0 0;font-size:12px}.ptools .psep{margin-left:12px}
 .chip.pchip{font-size:12px;padding:4px 9px}
+
+/* 30 Dec 2026: mark on a cover option that has a moving version */
+.cov .covmv{position:absolute;left:4px;bottom:34%;font:600 9px/1 -apple-system,system-ui,sans-serif;font-style:normal;padding:3px 5px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;z-index:1}
 </style>
 </head>
 <body>
@@ -611,7 +614,7 @@ async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='2092f5eeab';
+const APPV='ef0636cdb4';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -1158,7 +1161,7 @@ document.addEventListener('keydown',e=>{if(!e.altKey||e.metaKey||e.ctrlKey||e.sh
 /* ===== 29 Dec: full-screen cover compare ===== */
 (()=>{let CV=null;const $i=id=>document.getElementById(id);
  function draw(){if(!CV)return;const p=D.posts.find(q=>q.key===CV.k),s=P(CV.k);const keys=covOrder(p,s).flat;if(!keys.length)return;CV.i=(CV.i+keys.length)%keys.length;const key=keys[CV.i],v=p.covers[key],sel=covKey(p,s)===key&&!s.noCover,L=covName(p,key)+((s.covFav||{})[key]?' ♥':'');
-  mediaURL(v[0]).then(u=>{$i('lbc').innerHTML=`<img src="${esc(u)}" alt="">`;$i('lbcap').innerHTML=`<span class="cvbar"><button data-cv="-1" title="Previous (←)">←</button><span class="cvt"><b>${L}</b> ${esc(v[1])} <i>${CV.i+1} of ${keys.length}</i></span><button data-cv="1" title="Next (→)">→</button><button data-cvuse="${esc(key)}" class="${sel?'on':''}" title="Enter">${sel?'Selected ✓':'Use this cover'}</button></span>`;lb={post:null,i:0};$i('lbstage').innerHTML='';lbChrome();$i('lb').hidden=false})}
+  const mvc_=movFor(p,key);mediaURL(v[0]).then(u=>{$i('lbc').innerHTML=mvc_?VID(mvc_[0],mvc_[1]):`<img src="${esc(u)}" alt="">`;if(mvc_)hydrate($i('lbc'));$i('lbcap').innerHTML=`<span class="cvbar"><button data-cv="-1" title="Previous (←)">←</button><span class="cvt"><b>${L}</b> ${esc(v[1])}${mvc_?' · moving':''} <i>${CV.i+1} of ${keys.length}</i></span><button data-cv="1" title="Next (→)">→</button><button data-cvuse="${esc(key)}" class="${sel?'on':''}" title="Enter">${sel?'Selected ✓':'Use this cover'}</button></span>`;lb={post:null,i:0};$i('lbstage').innerHTML='';lbChrome();$i('lb').hidden=false})}
  document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o){e.preventDefault();const k=o.dataset.covview,p=D.posts.find(q=>q.key===k),s=P(k);const keys=covOrder(p,s).flat;CV={k,i:Math.max(0,keys.indexOf(covKey(p,s)))};draw();return}
   if(!CV||$i('lb').hidden)return;const n=e.target.closest('[data-cv]');if(n){e.stopPropagation();CV.i+=+n.dataset.cv;draw();return}
   const u=e.target.closest('[data-cvuse]');if(u){e.stopPropagation();const key=u.dataset.cvuse,p=D.posts.find(q=>q.key===CV.k);setP(CV.k,s=>{s.cover=key;s.noCover=false});ev(CV.k,'cover',{v:key},'Cover: '+p.covers[key][1]);render();renderFeed();draw()}},true);
@@ -1189,7 +1192,7 @@ function covOrder(p,s){const F=covFam(p),d=s.coverDrop||{},aw=s.covAway||{},fav=
  const rest=shown.filter(k=>!fav[k]);[...new Set(rest.map(k=>(F.m[k]||{}).ro||0))].sort((x,y)=>y-x).forEach(ro=>{const ks=rest.filter(k=>((F.m[k]||{}).ro||0)===ro),mm=F.m[ks[0]]||{};groups.push({label:ro?mm.r:'Originals',at:mm.at,keys:ks})});
  return {groups,away,F,flat:groups.flatMap(g=>g.keys)}}
 function covRows(p,s,ck,few){const O=covOrder(p,s),fav=s.covFav||{},multi=Object.keys(p.covers).length>1;
- const btn=(k,aw)=>{const v=p.covers[k],n=O.F.name[k];return `<button class="cov ${ck===k&&!s.noCover&&!aw?'on':''}${aw?' away':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${n}: ${esc(v[1])}${aw?' (put away: tap to bring it back)':''}"><i class="covl">${n}</i>${multi&&!aw?`<i class="covfav${fav[k]?' on':''}" data-covfav="${k}" data-post="${p.key}" title="${fav[k]?'Take out of favourites':'Favourite'}">${fav[k]?'♥':'♡'}</i>`:''}${multi&&!aw&&ck!==k?`<i class="covx" data-covaway="${k}" data-post="${p.key}" title="Put away">✕</i>`:''}${IMG(v[0])}<span>${esc(v[1])}</span></button>`};
+ const btn=(k,aw)=>{const v=p.covers[k],n=O.F.name[k];return `<button class="cov ${ck===k&&!s.noCover&&!aw?'on':''}${aw?' away':''}" data-post="${p.key}" data-f="cover" data-v="${k}" title="${n}: ${esc(v[1])}${aw?' (put away: tap to bring it back)':''}"><i class="covl">${n}</i>${movFor(p,k)?'<i class="covmv" title="This one has a moving version">▶</i>':''}${multi&&!aw?`<i class="covfav${fav[k]?' on':''}" data-covfav="${k}" data-post="${p.key}" title="${fav[k]?'Take out of favourites':'Favourite'}">${fav[k]?'♥':'♡'}</i>`:''}${multi&&!aw&&ck!==k?`<i class="covx" data-covaway="${k}" data-post="${p.key}" title="Put away">✕</i>`:''}${IMG(v[0])}<span>${esc(v[1])}</span></button>`};
  let G=O.groups;if(few){const r=G.find(g=>!g.fav);G=[...G.filter(g=>g.fav),...(r?[r]:[])];if(!G.some(g=>g.keys.includes(ck)))G.unshift({label:'In use',keys:[ck]})}  /* few = favourites, the newest round and the cover in use */
  const heads=G.length>1,fresh=g=>g.at&&(Date.now()-new Date(g.at).getTime())<7*864e5,firstRound=G.findIndex(g=>!g.fav&&g.at);
  let h=G.map((g,i)=>`${heads?`<div class="covhead">${g.fav?'♥ ':''}${esc(g.label)}${i===firstRound&&fresh(g)?'<i class="rnew" title="New this week"></i>':''}</div>`:''}<div class="covrow">${g.keys.map(k=>btn(k)).join('')}</div>`).join('');
@@ -1226,6 +1229,50 @@ document.addEventListener('click',e=>{
  const dn=e.target.closest('[data-covdone]');if(dn){e.preventDefault();e.stopPropagation();const k=dn.dataset.covdone,p=D.posts.find(q=>q.key===k),s0=P(k),ck=covKey(p,s0),O=covOrder(p,s0),go=O.flat.filter(c=>!(s0.covFav||{})[c]&&c!==ck);
   setP(k,s=>{const a={...(s.covAway||{})};go.forEach(c=>{a[c]=true});s.covAway=a});ev(k,'covdone',{n:go.length},`Done choosing covers: put ${go.length} away, kept ${covName(p,ck)} and the favourites`);setM(k,'fold');render();toast(`Put ${go.length} away. Undo brings them back`);return}
 },true);
+
+/* ===== 30 Dec 2026 (Eli: 'the animation cover is unreliably showing when I click on it, or in the other areas it's previewed') =====
+   Two causes, both fixed for every post from now on:
+   (a) Choosing an option that has a moving version only showed the animation if the post's separate 'moving' switch happened to be on.
+       Now choosing such an option switches the animation on by itself; tapping the moving tile still switches to the still one, and that choice is remembered per option (movPref).
+   (b) Videos were started once and never looked at again. Browsers (Safari most of all) refuse or drop some when many are on the page, pause them when the tab is in the background
+       and never restart them. Now every video is watched: only the ones on screen play, the rest are paused; one that is stuck is restarted, then reloaded (up to 3 times);
+       coming back to the tab or touching the page starts them again. The still picture stays behind every video throughout. */
+(()=>{
+ const sel=(k,prev)=>{const p=D.posts.find(q=>q.key===k);if(!p)return;const s0=P(k),now=covKey(p,s0);if(now===prev.ck)return;
+  const has=!!movFor(p,now);if(!has&&!(prev.ck!=null&&movFor(p,prev.ck)))return;
+  let ch=false;setP(k,s=>{const pr={...(s.movPref||{})};if(prev.ck!=null&&movFor(p,prev.ck)&&pr[prev.ck]==null)pr[prev.ck]=!!prev.moving;
+   if(has){const want=pr[now]!==false;if(!!s.moving!==want){s.moving=want;s.movingAt=want?new Date().toISOString():null;ch=true}}
+   s.movPref=pr});
+  if(ch){ev(k,'moving',{on:!!P(k).moving,auto:true},P(k).moving?'Moving cover switched on with this option':'Still cover (as last chosen for this option)');render();renderFeed&&renderFeed()}};
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-covfav],[data-covaway]'))return;
+  const b=e.target.closest('button.cov[data-f="cover"]:not(.away)'),u=e.target.closest('[data-cvuse]'),m=e.target.closest('button[data-moving]');
+  if(m){const k=m.dataset.moving;setTimeout(()=>{const p=D.posts.find(q=>q.key===k);if(!p)return;const ck=covKey(p,P(k));setP(k,s=>{s.movPref={...(s.movPref||{}),[ck]:!!s.moving}})},0);return}
+  if(!b&&!u)return;const kk=b?b.dataset.post:window._cvpost;if(!kk)return;const p=D.posts.find(q=>q.key===kk);if(!p)return;const s=P(kk);
+  /* the full-screen 'Use this cover' button has already changed the cover by the time this runs, so there the option being left is not known */
+  const prev=b?{ck:covKey(p,s),moving:s.moving}:{ck:null,moving:null};
+  setTimeout(()=>sel(kk,prev),0)},true);
+ document.addEventListener('click',e=>{const o=e.target.closest('[data-covview]');if(o)window._cvpost=o.dataset.covview},true);
+
+ const seen=new WeakSet();
+ const VIO=new IntersectionObserver(es=>es.forEach(e=>{e.target._vis=e.isIntersecting;kick(e.target)}),{rootMargin:'150px'});
+ function kick(v){if(!v.isConnected)return;if(v._vis===false||document.hidden){if(!v.paused)v.pause();return}
+  if(!v.currentSrc&&!v.getAttribute('src')){if(v.dataset.src&&!v._lv)loadVid(v);return}
+  if(v.paused||v.ended){try{v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
+ function reload(v){v._rt=(v._rt||0)+1;if(v._rt>3)return;const path=v.dataset.src;
+  if(path){try{if(URLS[path])URL.revokeObjectURL(URLS[path])}catch(_){}delete URLS[path];delete PENDING[path];mediaURL(path).then(u=>{if(!u||!v.isConnected)return;v.src=u;v.load();kick(v)})}
+  else{try{v.load()}catch(_){}kick(v)}}
+ function watch(v){if(seen.has(v))return;seen.add(v);v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');VIO.observe(v);
+  v.addEventListener('error',()=>setTimeout(()=>reload(v),400));v.addEventListener('loadeddata',()=>kick(v))}
+ function sweep(){document.querySelectorAll('video').forEach(v=>{watch(v);if(v._vis===false||document.hidden)return;kick(v);
+  const t=v.currentTime,has=!!v.currentSrc,stuck=has?(v.paused||v.readyState<2||t===v._lt):!!v._lv;v._lt=t;
+  /* with a file loaded: 3 looks (about 5 s) without moving = reload. Still waiting for the file: give it 8 looks (about 12 s) before fetching again */
+  if(stuck){v._st=(v._st||0)+1;if(v._st>=(has?3:8)){v._st=0;reload(v)}}else{v._st=0}})}
+ setInterval(sweep,1500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(sweep,200)});
+ ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('video').forEach(v=>{if(v._vis!==false)kick(v)}),{capture:true,passive:true}));
+ window._vidState=()=>[...document.querySelectorAll('video')].map(v=>({vis:v._vis,paused:v.paused,rs:v.readyState,t:+v.currentTime.toFixed(2),rt:v._rt||0}));
+})();
 </script>
 </body>
 </html>
