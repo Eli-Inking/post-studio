@@ -610,11 +610,22 @@ async function importKey(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM'
 async function dec(buf){const u=new Uint8Array(buf);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12)))}
 async function enc(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,bytes));const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return o}
 const TD=new TextDecoder();
-async function fetchDec(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return dec(await r.arrayBuffer())}
+/* 30 Dec 2026 (Eli: 'Why is it stuck... I want to be able to use this page to edit via you snappily'): GitHub's own step of putting the site live
+   (GitHub Pages) hung for over 25 minutes, so a finished upload could not be seen. From now on the page does not wait for that step for its content:
+   it asks GitHub which upload is the newest (headSha, one small call with the key the page already uses for saving) and reads the post list and every
+   picture and video straight from that upload (raw.githubusercontent.com/<owner>/<repo>/<that upload>/...). An upload is visible seconds after it is made.
+   If that route fails for any reason, it falls back to the site copy exactly as before. Only a change to the page's own code still needs the site step. */
+let SRC_SHA='';
+async function headSha(){try{if(!VAULT||!VAULT.token)return '';const r=await fetch(`https://api.github.com/repos/${VAULT.owner}/${VAULT.repo}/git/ref/heads/main?t=${Date.now()}`,{headers:{Authorization:'Bearer '+VAULT.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});if(!r.ok)return '';const j=await r.json();return (j.object&&j.object.sha)||''}catch(e){return ''}}
+const rawURL=(sha,p)=>`https://raw.githubusercontent.com/${VAULT.owner}/${VAULT.repo}/${sha}/${p}`;
+const META_AT={};async function metaAt(sha){if(META_AT[sha])return META_AT[sha];const r=await fetch(rawURL(sha,'meta.json'));if(!r.ok)throw new Error('meta '+r.status);return META_AT[sha]=await r.json()}
+async function fetchDec(path){const clean=String(path).split('?')[0];
+ if(SRC_SHA&&VAULT&&!/^(https?:|blob:)/.test(clean)&&clean!=='vault.enc'){try{const r=await fetch(rawURL(SRC_SHA,clean));if(r.ok)return dec(await r.arrayBuffer())}catch(e){}}
+ const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return dec(await r.arrayBuffer())}
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='b0b9cc32e9';
+const APPV='308db75e2d';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -681,8 +692,13 @@ function prepData(D){
  const LH3='https://lh3.googleusercontent.com/d/';D.posts.forEach(p=>{if(!p.pick)return;const nb=p.pick.best||0;p.pick.items=p.pick.items.map((x,i)=>{if(x[0]||!D.photos[x[2]])return [x[0],x[1],x[2],x[3],i<nb];const m=D.photos[x[2]];return [LH3+m.d+'=w400',`${m.desc} · ${m.date.slice(0,7)} · ${m.tag}${x[1]?' · '+x[1]:''}`,x[2],x[3],i<nb]})});
   D.eliPool=(D.eliPool||[]);return D}
 let CHECKING=false;
-async function checkBuild(manual){if(CHECKING||!D)return;CHECKING=true;try{const m=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
-  if(APPV&&m.app&&m.app!==APPV){
+async function checkBuild(manual){if(CHECKING||!D)return;CHECKING=true;try{
+  /* newest upload straight from GitHub; the site copy only if that cannot be reached */
+  const sha_=await headSha();let m=null;if(sha_){try{m=await metaAt(sha_)}catch(e){m=null}}
+  const direct=!!m;if(!m)m=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
+  /* the page's own code changed: reload only once the site step has really put the new page out (otherwise the reload would bring back the same old page) */
+  let shell=true;if(direct&&APPV&&m.app&&m.app!==APPV){try{const pm=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();shell=pm.app===m.app}catch(e){shell=false}}
+  if(APPV&&m.app&&m.app!==APPV&&shell){
    /* 29 Dec (Eli: 'I'd like it to just show any changes automatically'): when the page itself has changed and he is not typing, dragging, saving or looking at a picture
       full screen, it reloads by itself and comes back to the same scroll position (open posts and sections are already remembered). Otherwise the yellow bar waits. */
    const lbx=document.getElementById('lb'),shx=document.getElementById('sheet'),ae=document.activeElement;
@@ -693,7 +709,7 @@ async function checkBuild(manual){if(CHECKING||!D)return;CHECKING=true;try{const
    $('#offline').innerHTML=`<div class="offline" style="cursor:pointer" id="newbuild" data-v="${esc(m.app)}">The page itself has been improved. Tap here to load the new version.</div>`;if(manual)toast('Tap the yellow bar to load the new page');return}
   const mine=D.stamp||D.built,theirs=m.stamp||m.built;
   if(theirs&&theirs!==mine){const busy=document.querySelector('.strip.dragging')||(document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)&&!manual);
-   if(busy)return;const y=scrollY;const nd=prepData(JSON.parse(TD.decode(await fetchDec(fresh('data.enc')))));if((nd.stamp||nd.built)===mine){if(manual)toast('Still arriving, try again in a few seconds');return}
+   if(busy)return;const y=scrollY;const was_=SRC_SHA;if(direct)SRC_SHA=sha_;const nd=prepData(JSON.parse(TD.decode(await fetchDec(fresh('data.enc')))));if((nd.stamp||nd.built)===mine){SRC_SHA=was_;if(manual)toast('Still arriving, try again in a few seconds');return}
    D=nd;renderAll();hydrate();scrollTo(0,y);if(typeof lb!=='undefined'&&lb&&(lb.post||lb.sched)&&!$('#lb').hidden)show();toast('Updated just now')}
   else if(manual)toast('Already the latest')}catch(e){if(manual)toast('Could not check just now')}finally{CHECKING=false}}
 setInterval(()=>{if(!document.hidden)checkBuild()},20000);document.addEventListener('click',e=>{const nb=e.target.closest('#newbuild');if(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb.dataset.v||Date.now()));return}if(e.target.closest('#refreshbtn')){checkBuild(true)}});document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();checkBuild()}});addEventListener('focus',()=>checkBuild());
@@ -702,6 +718,7 @@ function ev(post,kind,data,text){ST.events.push({id:Date.now().toString(36)+Math
 function pending(){return ST.events.filter(e=>!e.batch)}
 /* ============ start ============ */
 async function start(){$('#gate').remove();$('#app').hidden=false;$('#sendbar').hidden=false;
+ SRC_SHA=await headSha();   /* 30 Dec: read the newest upload directly (see fetchDec) */
  const [raw,got]=await Promise.all([fetchDec(fresh('data.enc')),ghGet().catch(()=>({st:null,sha:null}))]);D=prepData(JSON.parse(TD.decode(raw)));
  ST={...blank(),...((got&&got.st)||{})};if(got){REMOTE_SHA=got.sha;LASTREMOTE=got.st}
  renderAll();hydrate();
