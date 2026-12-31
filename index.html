@@ -576,6 +576,24 @@ body.mob .covline .cm.lab{display:none}
 
 /* 30 Dec 2026: mark on a cover option that has a moving version */
 .cov .covmv{position:absolute;left:4px;bottom:34%;font:600 9px/1 -apple-system,system-ui,sans-serif;font-style:normal;padding:3px 5px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;z-index:1}
+
+/* ===== 31 Dec 2026 (Eli: cover options, add photos, caption and note 'should all behave in a similar, uniform, really clear way in terms of being able to be
+   made larger or minimized and to drag and drop the order. And they currently all do different things'). One kind of section for all four:
+   a header bar (grip to drag, title, one-line summary, arrow) that opens and closes on a tap; the order is dragged by the grip. Same on laptop and phone. ===== */
+.secs{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;min-width:0}
+.sec{border:1px solid var(--line);border-radius:12px;min-width:0}
+.sechd{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;user-select:none;-webkit-user-select:none;min-height:44px}
+.sechd>b{font-size:14px;font-weight:600;white-space:nowrap}
+.secsum{flex:1;min-width:0;font-size:13px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sechd .covview{flex:0 0 auto}
+.secgrip{cursor:grab;opacity:.4;font-size:15px;letter-spacing:-3px;padding:6px 6px 6px 0;touch-action:none}
+.secchev{flex:0 0 auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.5;transition:transform .15s;margin:0 4px}
+.sec.open>.sechd .secchev{transform:rotate(45deg)}
+.secbd{display:none;padding:2px 12px 12px;min-width:0}
+.sec.open>.secbd{display:block}
+.secbd .choice>b,.secbd details.pick>summary,.secbd details.lnote>summary,.secbd .capbox>b.hint,.secbd .covline,.secbd .covview{display:none!important}
+.secbd details.pick,.secbd details.lnote{margin:0}
+.sec.sortable-ghost{opacity:.35}
 </style>
 </head>
 <body>
@@ -625,7 +643,7 @@ async function fetchDec(path){const clean=String(path).split('?')[0];
 async function tryOpen(raw){KEY=await importKey(raw);VAULT=JSON.parse(TD.decode(await fetchDec('vault.enc')));return true}
 /* fresh(): a time stamp on the address makes the cache in front of GitHub Pages fetch the real latest file (7 Dec 2026, Eli: reloads sometimes showed the old version) */
 const fresh=p=>p+(p.includes('?')?'&':'?')+'t='+Date.now();
-const APPV='308db75e2d';
+const APPV='5ec2d2a639';
 (async()=>{META=await (await fetch(fresh('meta.json'),{cache:'no-store'})).json();
  let saved=null;try{saved=localStorage.getItem('ps.key')}catch(e){}
  if(saved){try{await tryOpen(b64d(saved));return start()}catch(e){try{localStorage.removeItem('ps.key')}catch(_){}}}
@@ -855,7 +873,8 @@ function pickHtml(p,s){const dr=s.drop||{};const gone=list(p,s).filter((x,i)=>i>
   return (goneHtml?`<div class="pgrid">${goneHtml}</div>`:'')+(B.length?`<h4 class="pgh">${bestN?`Best fits for this post (${bestN})${p.pick.rule?` · ${esc(p.pick.rule)}`:''}`:'Ticked'}</h4><div class="pgrid">${B.map(pi).join('')}</div>`:'')
    +(O.length?`${B.length?`<h4 class="pgh">Everything else, newest first</h4>`:''}<div class="pgrid">${O.map(pi).join('')}</div>`:(B.length?'':'<p class="hint">Nothing matches. Clear the search, or turn on Healed or Might already be posted.</p>'))})()}
  ${page.length<vis.length?`<button class="more" data-more="${p.key}">Show ${Math.min(24,vis.length-page.length)} more</button>`:''}</details>`}
-function pickPrefs(){let v={};try{v=JSON.parse(localStorage.getItem('ps.pick')||'{}')}catch(e){}return {sort:['fit','new','old'].includes(v.sort)?v.sort:'fit',healed:!!v.healed,unsure:!!v.unsure}}
+function pickPrefs(){let v={};try{v=JSON.parse(localStorage.getItem('ps.pick')||'{}')}catch(e){}return {sort:['fit','new','old'].includes(v.sort)?v.sort:'new',  /* 31 Dec (Eli: 'ordered newest first initially. I like to be on that setting'): newest is the starting order */
+ healed:!!v.healed,unsure:!!v.unsure}}
 document.addEventListener('click',e=>{const sv=f=>{const v=pickPrefs();f(v);try{localStorage.setItem('ps.pick',JSON.stringify(v))}catch(x){}render()};
  const so=e.target.closest('[data-psort]');if(so){e.preventDefault();sv(v=>{v.sort=so.dataset.psort});return}
  const fi=e.target.closest('[data-pfilt]');if(fi){e.preventDefault();sv(v=>{v[fi.dataset.pfilt]=!v[fi.dataset.pfilt]});return}
@@ -882,14 +901,16 @@ function card(p){const s=P(p.key);const ck=covKey(p,s);
  const h=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id]))[0]||list(p,s)[0];const thumb=h.poster||h.src;const nPick=Object.values(s.picks||{}).filter(Boolean).length;const nSl=list(p,s).filter(x=>!(x.id&&(s.drop||{})[x.id])).length;
  const stat=s.schedule?'<span class="stat go">Ready: schedule it</span>':s.stage==='ready'?'<span class="stat ok">✓ Ready</span>':s.verdict==='yes'?'<span class="stat ok">Looks good</span>':s.verdict==='change'?'<span class="stat ch">Changes</span>':'<span class="stat">To review</span>';
  const pend=pending().filter(e=>e.post===p.key).length;const badges=[nPick?`${nPick} ticked`:'',(s.note||'').trim()?'note':'',pend?`<span class="badge amb">${pend} not sent yet</span>`:''].filter(Boolean).map(t=>t.startsWith('<')?t:`<span class="badge">${t}</span>`).join('');
+ /* 31 Dec 2026: the caption and the note are built here so that they can sit in the same kind of section as the cover options and Add photos (see secsHtml) */
+ const capH_=`<div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption${s.caption!=null&&s.caption!==p.caption?'<i class="capok">edited ✓</i>':''}</b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>`;
+ const noteH_=`<details class="lnote" ${(s.note||'').trim()?'open':''}><summary>${(s.note||'').trim()?'Your note':'Leave a note'}</summary><div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div></details>`;
  return `<details class="card post ${p.r45?'r45':''} ${s.verdict?'v-'+s.verdict:''}" id="${p.key}" ${OPEN.has('post:'+p.key)?'open':''}><summary><span class="chev"></span>${IMG(thumb,'','pthumb')}<span class="ptxt"><b>${FNUM[p.key]?`<i class="pnum">${FNUM[p.key]})</i>`:''}${esc(p.title)}<span class="rowmv"><button type="button" class="icn" data-mv="top" data-post="${p.key}" title="Move this post to the top of its section">⤒</button><button type="button" class="icn" data-mv="bottom" data-post="${p.key}" title="Move this post to the bottom of its section">⤓</button></span></b><span class="meta"><span>${p.r45&&nSl<=1?'1 drawing':nSl+' slides'}</span>${(()=>{const M=window._DM||{};const n=Object.values(M).filter(L=>L.some(e=>e.post===p.key)).length;return n?`<span class="dupn" title="Tattoos in this post that are also in another post">${n} also elsewhere</span>`:''})()}</span>${badges?`<span class="badges">${badges}</span>`:''}</span>${stat}</summary><div class="pbody">
  <div class="ctl"><div class="seg3">${[['focus','Focus'],['later','Later']].map(([v,t])=>`<button class="${!s.schedule&&(s.stage===v||(v==='later'&&(!s.stage||s.stage==='ready')))?'on':''}" data-status="${v}" data-post="${p.key}">${t}</button>`).join('')}<button class="${s.schedule?'on':''}" data-schedule="${p.key}">Ready to schedule</button></div><button type="button" class="chip reo ${GRID.has(p.key)?'on':''}" data-reorder="${p.key}">${GRID.has(p.key)?'Done reordering':'Reorder slides'}</button></div>
  <div class="strip ${GRID.has(p.key)?'grid':''}">${slidesHtml(p,s)}</div>
- ${covBlock(p,s,ck)}${opts}${pickHtml(p,s)}${askHtml(p,s)}
+ ${secsHtml(p,s,ck,capH_,noteH_)}${opts}${askHtml(p,s)}
  ${receipt(p)}
- <div class="capbox"><b class="hint" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px">Caption${s.caption!=null&&s.caption!==p.caption?'<i class="capok">edited ✓</i>':''}</b><textarea class="captext" data-cap="${p.key}" rows="8">${esc(s.caption!=null?s.caption:p.caption)}</textarea><div class="caprow"><span class="saved"></span>${s.caption!=null&&s.caption!==p.caption?`<button class="chip" data-capreset="${p.key}">Back to my draft</button>`:''}</div><p class="hint" style="margin:0">Song: ${esc(p.song||'')}</p></div>
  ${s.schedule?`<p class="rcpt">Marked ready ${esc(fmtDT(s.scheduleAt||''))}. Tell me in chat and I'll schedule it.</p>`:''}
- <details class="lnote" ${(s.note||'').trim()?'open':''}><summary>${(s.note||'').trim()?'Your note':'Leave a note'}</summary><div class="resp"><button class="chip ${s.verdict==='yes'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="yes">Looks good</button><button class="chip ${s.verdict==='change'?'on':''}" data-post="${p.key}" data-f="verdict" data-v="change">Changes</button><textarea data-post="${p.key}" placeholder="What to change (optional)">${esc(s.note||'')}</textarea><span class="saved"></span></div></details></div></details>`}
+</div></details>`}
 const drafts=()=>D.posts.filter(p=>p.status==='draft');
 function render(){window._DM=calcDups();feedItems();const stg=p=>P(p.key).schedule?'ready':(P(p.key).stage==='ready'?'later':(P(p.key).stage||'later'));const po=Array.isArray((ST.feed||{}).order)?ST.feed.order:[];const pp=k=>{const i=po.indexOf('post:'+k);return i<0?1e6:i};const srt=a=>a.map((p,i)=>[p,i]).sort((x,y)=>pp(x[0].key)-pp(y[0].key)||x[1]-y[1]).map(x=>x[0]);const F=srt(drafts().filter(p=>stg(p)==='focus')),Rd=srt(drafts().filter(p=>stg(p)==='ready')),L=srt(drafts().filter(p=>stg(p)==='later'));
  const put=(id,arr,empty)=>{const l=$('#list-'+id);if(l)l.innerHTML=arr.length?arr.map(card).join(''):(empty||'');const n=$('#n-'+id);if(n)n.textContent=arr.length};
@@ -1231,7 +1252,7 @@ function movFor(p,ck){if(p.movs&&p.movs[ck])return [p.movs[ck][0],p.movs[ck][1],
    and the cover in use; "Show all" opens every round. "Done choosing" puts everything that is neither a favourite nor in use into Put away (undo brings it back).
    Folded / open / all is remembered per post on this device (ps.covopen). Posts with six or fewer options look as they always did. */
 function covMode(p,s){const O=covOrder(p,s);if(O.flat.length+O.away.length<=6)return 'classic';let m={};try{m=JSON.parse(localStorage.getItem('ps.covopen')||'{}')}catch(e){}return m[p.key]||'fold'}
-function covBlock(p,s,ck){const O=covOrder(p,s),total=O.flat.length+O.away.length,multi=Object.keys(p.covers).length>1,mode=covMode(p,s),mt=movTile(p,s,ck);
+function covBlock(p,s,ck,fo){const O=covOrder(p,s),total=O.flat.length+O.away.length,multi=Object.keys(p.covers).length>1,mode=(fo&&covMode(p,s)==='fold')?'open':covMode(p,s),mt=movTile(p,s,ck);
  const vf=multi?`<button type="button" class="covview" data-covview="${p.key}">View full screen</button>`:'';
  if(mode==='classic')return `<div class="choice"><b>${multi||!p.r45?'Cover options':'Cover'}</b>${vf}<div class="covrows">${covRows(p,s,ck)}${mt?`<div class="covrow">${mt}</div>`:''}</div></div>`;
  const mv=s.moving&&movFor(p,ck),fg=O.groups.find(g=>g.fav),nf=fg?fg.keys.length:0,nx=mode==='fold'?'open':'fold';
@@ -1291,6 +1312,23 @@ document.addEventListener('click',e=>{
  ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('video').forEach(v=>{v._vis=onScreen(v);if(v._vis)kick(v)}),{capture:true,passive:true}));
  window._vidState=()=>[...document.querySelectorAll('video')].map(v=>({vis:v._vis,paused:v.paused,rs:v.readyState,t:+v.currentTime.toFixed(2),rt:v._rt||0}));
 })();
+
+/* ===== 31 Dec 2026: uniform sections inside a post (see the CSS note). Open/closed is remembered per post and per section, the order for every post, on this device (ps.secs). ===== */
+function secPrefs(){let o={};try{o=JSON.parse(localStorage.getItem('ps.secs')||'{}')}catch(e){}const all=['cover','pick','cap','note'];const ord=Array.isArray(o.order)?o.order.filter(x=>all.includes(x)):[];all.forEach(x=>{if(!ord.includes(x))ord.push(x)});return {order:ord,open:(o.open&&typeof o.open==='object')?o.open:{}}}
+function secSave(f){const v=secPrefs();f(v);try{localStorage.setItem('ps.secs',JSON.stringify(v))}catch(e){}}
+function secsHtml(p,s,ck,capH,noteH){const SP=secPrefs(),nOpt=Object.keys(p.covers).length,nT=Object.values(s.picks||{}).filter(Boolean).length,cap=String((s.caption!=null?s.caption:p.caption)||'').trim(),note=(s.note||'').trim(),nm=(covOrder(p,s).F.name||{})[ck]||'';
+ const pickH=pickHtml(p,s).replace('<details class="pick" ','<details class="pick" open '),U=D.unused||{},ed=s.caption!=null&&s.caption!==p.caption;
+ const S={cover:{t:nOpt>1?'Cover options':'Cover',sum:`${nOpt>1&&nm?esc(nm)+' · ':''}${esc(p.covers[ck][1])}${nOpt>1?` · ${nOpt} options`:''}`,x:nOpt>1?`<button type="button" class="covview" data-covview="${p.key}">View full screen</button>`:'',h:covBlock(p,s,ck,true),def:nOpt<=6},
+  pick:{t:'Add photos',sum:`${nT?nT+' ticked · ':''}${U.fresh!=null?U.fresh+' unused photos to choose from':''}`,h:pickH,def:nT>0,skip:!pickH},
+  cap:{t:'Caption',sum:(cap?esc(cap.split('\n')[0].slice(0,90)):'Not written yet')+(ed?' · edited ✓':''),h:capH,def:true},
+  note:{t:'Note to Claude',sum:note?esc(note.slice(0,90)):(s.verdict==='yes'?'Looks good':'Nothing yet'),h:noteH.replace('<details class="lnote" ','<details class="lnote" open '),def:!!note}};
+ return `<div class="secs" data-secs="${p.key}">`+SP.order.filter(k=>!S[k].skip).map(k=>{const o=SP.open[p.key+'|'+k],open=o==null?S[k].def:!!o;
+  return `<section class="sec ${open?'open':''}" data-seck="${k}" data-post="${p.key}"><div class="sechd" role="button" tabindex="0" aria-expanded="${open}"><span class="secgrip" title="Drag to change the order of these sections (for every post)">⋮⋮</span><b>${S[k].t}</b><span class="secsum">${S[k].sum}</span>${S[k].x||''}<span class="secchev"></span></div><div class="secbd">${S[k].h}</div></section>`}).join('')+`</div>`}
+(()=>{const tog=h=>{const sec=h.parentElement,open=!sec.classList.contains('open');sec.classList.toggle('open',open);h.setAttribute('aria-expanded',open);secSave(v=>{v.open[sec.dataset.post+'|'+sec.dataset.seck]=open?1:0});if(open)hydrate(sec)};
+ document.addEventListener('click',e=>{const h=e.target.closest('.sechd');if(!h||e.target.closest('.secgrip,button,a,input,textarea'))return;tog(h)});
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('sechd')){e.preventDefault();tog(e.target)}});
+ const init=()=>{if(!window.Sortable)return;document.querySelectorAll('.secs').forEach(el=>{if(el._ss)return;el._ss=Sortable.create(el,{handle:'.secgrip',draggable:'.sec',animation:150,onEnd(){const ord=[...el.children].filter(x=>x.classList.contains('sec')).map(x=>x.dataset.seck);secSave(v=>{v.order=[...ord,...v.order.filter(k=>!ord.includes(k))]});render()}})})};
+ const _r=render;render=function(){const r=_r.apply(this,arguments);try{init()}catch(e){}return r};window._secInit=init})();
 </script>
 </body>
 </html>
